@@ -2802,14 +2802,19 @@
             renderBaoDuongTables();
         }
 
+        function normPlateJs(val) {
+            return String(val || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+        }
+
         function renderBaoDuongTables() {
             if (!fleetData) return;
             const carFilter = document.getElementById("bdFilterCar").value;
+            const carFilterNorm = normPlateJs(carFilter);
             const stFilter = document.getElementById("bdFilterStatus").value;
             const allMaint = fleetData.maintenance || [];
 
             const filtered = allMaint.filter(m => {
-                if (carFilter && m.plate !== carFilter) return false;
+                if (carFilterNorm && (m.normPlate || normPlateJs(m.plate)) !== carFilterNorm) return false;
                 if (stFilter) {
                     if (stFilter === "QUA HAN") return m.status.indexOf("QUA HAN") !== -1;
                     return m.status === stFilter;
@@ -2845,7 +2850,7 @@
             }
 
             // Lịch sử bảo dưỡng
-            const histList = (fleetData.history || []).filter(h => !carFilter || h.plate === carFilter);
+            const histList = (fleetData.history || []).filter(h => !carFilterNorm || normPlateJs(h.plate) === carFilterNorm);
             const hBody = document.getElementById("bdHistoryBody");
             if (histList.length === 0) {
                 hBody.innerHTML = `<tr><td colspan="8" style="color:#888; padding:20px;">Chưa có lịch sử bảo dưỡng.</td></tr>`;
@@ -2869,7 +2874,14 @@
         }
 
         function prefillBaoDuongForm(plate, item, curKm) {
-            document.getElementById("bdPlate").value = plate;
+            const sel = document.getElementById("bdPlate");
+            const targetNorm = normPlateJs(plate);
+            for (let i = 0; i < sel.options.length; i++) {
+                if (normPlateJs(sel.options[i].value) === targetNorm) {
+                    sel.selectedIndex = i;
+                    break;
+                }
+            }
             document.getElementById("bdItem").value = item;
             if (curKm > 0) document.getElementById("bdKm").value = curKm;
             document.getElementById("baoDuongForm").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2878,6 +2890,7 @@
         function renderPhapLyTables(highlightPlate, highlightDriver) {
             if (!fleetData) return;
             const stFilter = document.getElementById("plFilterStatus").value;
+            const hlNorm = normPlateJs(highlightPlate);
             const carsList = (fleetData.legalCars || []).filter(c => {
                 if (!stFilter) return true;
                 return c.overallStatus === stFilter || c.regStatus === stFilter || c.benStatus === stFilter || c.insStatus === stFilter || c.gplxStatus === stFilter;
@@ -2891,8 +2904,9 @@
                 for (let i = 0; i < carsList.length; i++) {
                     const c = carsList[i];
                     const pEsc = c.plate.replace(/'/g, "\\'");
-                    const flash = highlightPlate && c.plate === highlightPlate ? "row-flash" : "";
-                    rows.push(`<tr class="${flash}" data-pl-plate="${c.plate}" style="cursor:pointer" onclick="document.getElementById('plPlate').value='${pEsc}'">
+                    const cNorm = c.normPlate || normPlateJs(c.plate);
+                    const flash = hlNorm && cNorm === hlNorm ? "row-flash" : "";
+                    rows.push(`<tr class="${flash}" data-pl-norm="${cNorm}" style="cursor:pointer" onclick="document.getElementById('plPlate').value='${pEsc}'">
                         <td><strong>${c.plate}</strong></td>
                         <td style="text-align:left;">${c.driver}</td>
                         <td>${c.regExp || "-"}</td>
@@ -2938,7 +2952,19 @@
         // ===== CÁC HÀM CLICK-TO-JUMP (NHẢY NHANH TỪ TỔNG QUAN SANG CHI TIẾT) =====
         function jumpToBaoDuongFilter(plate, status) {
             activateTabByName("BaoDuong");
-            document.getElementById("bdFilterCar").value = plate || "";
+            const sel = document.getElementById("bdFilterCar");
+            if (!plate) {
+                sel.value = "";
+            } else {
+                const targetNorm = normPlateJs(plate);
+                sel.value = "";
+                for (let i = 0; i < sel.options.length; i++) {
+                    if (normPlateJs(sel.options[i].value) === targetNorm) {
+                        sel.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
             document.getElementById("bdFilterStatus").value = status || "";
             renderBaoDuongTables();
             document.getElementById("bdTrackBody").scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2953,9 +2979,16 @@
         function jumpToPhapLyCar(plate) {
             activateTabByName("PhapLy");
             document.getElementById("plFilterStatus").value = "";
-            document.getElementById("plPlate").value = plate;
+            const plSel = document.getElementById("plPlate");
+            const targetNorm = normPlateJs(plate);
+            for (let i = 0; i < plSel.options.length; i++) {
+                if (normPlateJs(plSel.options[i].value) === targetNorm) {
+                    plSel.selectedIndex = i;
+                    break;
+                }
+            }
             renderPhapLyTables(plate, "");
-            const row = document.querySelector(`tr[data-pl-plate="${plate}"]`);
+            const row = document.querySelector(`tr[data-pl-norm="${targetNorm}"]`);
             if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
         }
 
