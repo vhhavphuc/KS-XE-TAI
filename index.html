@@ -1184,7 +1184,7 @@
                 <div class="section-header">
                     <h3 data-i18n="cfgMaintTitle">2. Bảng Cấu hình Chu kỳ & Ngưỡng báo trước Bảo dưỡng (Hạng mục chuẩn)</h3>
                 </div>
-                <p class="status-hint" data-i18n="cfgMaintHint">Chỉnh trực tiếp Chu kỳ (Km) và Ngưỡng báo trước (Km) trong bảng rồi bấm Lưu. Hệ thống sẽ cập nhật trên DS_XE và đồng bộ sang toàn bộ xe.</p>
+                <p class="status-hint" data-i18n="cfgMaintHint">Chỉnh trực tiếp Chu kỳ 1 (Km), Chu kỳ 2 (Km) và Ngưỡng báo trước (Km), sau đó khai báo xe áp dụng Chu kỳ 1 hay Chu kỳ 2 bên dưới rồi bấm Lưu.</p>
                 <div class="table-wrap" style="margin-top:8px;">
                     <table id="tblCfgMaint">
                         <thead>
@@ -1192,15 +1192,42 @@
                                 <th data-i18n="colStt">STT</th>
                                 <th data-i18n="colGroup">Nhóm hệ thống</th>
                                 <th data-i18n="colItem">Hạng mục chuẩn</th>
-                                <th data-i18n="colCycle">Chu kỳ (Km)</th>
+                                <th data-i18n="colCycle1">Chu kỳ 1 (Km)</th>
+                                <th data-i18n="colCycle2">Chu kỳ 2 (Km)</th>
                                 <th data-i18n="colWarnKm">Báo trước (Km)</th>
                             </tr>
                         </thead>
                         <tbody id="cfgMaintBody">
-                            <tr><td colspan="5" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
+                            <tr><td colspan="6" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
                         </tbody>
                     </table>
                 </div>
+
+                <div class="section-header" style="margin-top:18px;">
+                    <h3 data-i18n="cfgCarCycleTitle">Khai báo xe áp dụng Chu kỳ 1 / Chu kỳ 2</h3>
+                    <div class="form-actions">
+                        <button type="button" style="background:#475569; padding:6px 10px; font-size:12px;" onclick="setAllCarCycleMode(1)" data-i18n="setAllCycle1">Tất cả Chu kỳ 1</button>
+                        <button type="button" style="background:#0d6efd; padding:6px 10px; font-size:12px;" onclick="setAllCarCycleMode(2)" data-i18n="setAllCycle2">Tất cả Chu kỳ 2</button>
+                    </div>
+                </div>
+                <div class="table-wrap" style="max-height:300px;">
+                    <table id="tblCfgCarCycle">
+                        <thead>
+                            <tr>
+                                <th data-i18n="colStt">STT</th>
+                                <th data-i18n="colCar">Biển số xe</th>
+                                <th data-i18n="colBrand">Nhãn hiệu</th>
+                                <th data-i18n="colPayload">Trọng tải</th>
+                                <th data-i18n="colDriver">Lái xe</th>
+                                <th data-i18n="colApplyCycle">Áp dụng chu kỳ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cfgCarCycleBody">
+                            <tr><td colspan="6" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
                 <div class="form-actions" style="margin-top:12px;">
                     <label style="display:inline-flex; align-items:center; gap:6px; margin:0 12px 0 0; font-weight:400; cursor:pointer;">
                         <input type="checkbox" id="cfgSyncAllCars" checked style="width:auto; margin:0;">
@@ -1215,7 +1242,7 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbw9-xHKCZsErvznAFqJKn-40Xvl7srAJKTKLK28856Ch7o9Q3cUCMJvaXG9hFO-3IusZw/exec",
+            API: "https://script.google.com/macros/s/AKfycbwsf5yZzUPTLUpdR2Ivurkqr5FnpYHJ06WjSFfnFQZZ57TdyKWpNcUR2f7QFKBBOwzxrg/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
             CARS_STORAGE_KEY: "fuel_cars_cache_v1",
@@ -1248,8 +1275,16 @@
                 cfgPassPh: "Mật khẩu xác nhận",
                 btnSaveGeneralCfg: "Lưu ngưỡng chung",
                 cfgMaintTitle: "2. Bảng Cấu hình Chu kỳ & Ngưỡng báo trước Bảo dưỡng (Hạng mục chuẩn)",
-                cfgMaintHint: "Chỉnh trực tiếp Chu kỳ (Km) và Ngưỡng báo trước (Km) trong bảng rồi bấm Lưu. Hệ thống sẽ cập nhật trên DS_XE và đồng bộ sang toàn bộ xe.",
+                cfgMaintHint: "Chỉnh trực tiếp Chu kỳ 1 (Km), Chu kỳ 2 (Km) và Ngưỡng báo trước (Km), sau đó khai báo xe áp dụng Chu kỳ 1 hay Chu kỳ 2 bên dưới rồi bấm Lưu.",
+                colCycle1: "Chu kỳ 1 (Km)",
+                colCycle2: "Chu kỳ 2 (Km)",
                 colWarnKm: "Báo trước (Km)",
+                cfgCarCycleTitle: "Khai báo xe áp dụng Chu kỳ 1 / Chu kỳ 2",
+                setAllCycle1: "Tất cả Chu kỳ 1",
+                setAllCycle2: "Tất cả Chu kỳ 2",
+                colBrand: "Nhãn hiệu",
+                colPayload: "Trọng tải",
+                colApplyCycle: "Áp dụng chu kỳ",
                 cfgSyncAllLabel: "Đồng bộ áp dụng cho toàn bộ xe (THEO_DOI_BAO_DUONG)",
                 btnSaveMaintCfg: "Lưu ngưỡng bảo dưỡng",
                 fleetOverviewTitle: "Tổng quan điều hành đội xe (Bấm vào ô/thẻ để nhảy thẳng tới chi tiết)",
@@ -1451,8 +1486,16 @@
                 cfgPassPh: "輸入確認密碼",
                 btnSaveGeneralCfg: "儲存一般門檻",
                 cfgMaintTitle: "2. 保養週期與提前預警里程設定表（標準項目）",
-                cfgMaintHint: "直接於表格內調整週期 (Km) 與提前預警 (Km) 後點擊儲存，系統將更新 DS_XE 並同步至所有車輛。",
+                cfgMaintHint: "直接調整週期 1 (Km)、週期 2 (Km) 與提前預警 (Km)，並於下方指定各車適用週期 1 或週期 2 後點擊儲存。",
+                colCycle1: "週期 1 (Km)",
+                colCycle2: "週期 2 (Km)",
                 colWarnKm: "提前預警 (Km)",
+                cfgCarCycleTitle: "各車適用週期 1／週期 2 設定",
+                setAllCycle1: "全部套用週期 1",
+                setAllCycle2: "全部套用週期 2",
+                colBrand: "廠牌",
+                colPayload: "載重",
+                colApplyCycle: "適用週期",
                 cfgSyncAllLabel: "同步套用至全部車輛 (THEO_DOI_BAO_DUONG)",
                 btnSaveMaintCfg: "儲存保養門檻",
                 fleetOverviewTitle: "車隊營運總覽（點擊欄位或卡片可直接跳轉至明細）",
@@ -3396,9 +3439,13 @@
         function computeHistoryWithDeltas() {
             const raw = (fleetData && fleetData.history) ? fleetData.history : [];
             const stdItems = (fleetData && fleetData.standardItems) ? fleetData.standardItems : [];
+            const carCycleModeMap = (fleetData && fleetData.thresholds && fleetData.thresholds.carCycleModeMap) || {};
             const cycMap = {};
             for (let i = 0; i < stdItems.length; i++) {
-                cycMap[String(stdItems[i].item || "").trim().toLowerCase()] = Number(stdItems[i].cycleKm) || 0;
+                cycMap[String(stdItems[i].item || "").trim().toLowerCase()] = {
+                    c1: Number(stdItems[i].cycleKm) || 0,
+                    c2: Number(stdItems[i].cycleKm2) || 0
+                };
             }
 
             // Sắp xếp tăng dần theo ngày + Km để tính chính xác Km lần trước, Chênh lệch Km, Cách lần trước (Ngày)
@@ -3411,10 +3458,13 @@
             const lastByKey = {};
             for (let i = 0; i < sorted.length; i++) {
                 const h = sorted[i];
-                const key = normPlateJs(h.plate) + "|" + String(h.item || "").trim().toLowerCase();
+                const np = normPlateJs(h.plate);
+                const key = np + "|" + String(h.item || "").trim().toLowerCase();
                 const prev = lastByKey[key];
                 const curKm = Number(h.km) || 0;
-                const cyc = cycMap[String(h.item || "").trim().toLowerCase()] || 0;
+                const cycObj = cycMap[String(h.item || "").trim().toLowerCase()] || { c1: 0, c2: 0 };
+                const mode = Number(carCycleModeMap[np]) === 2 ? 2 : 1;
+                const cyc = (mode === 2 && cycObj.c2 > 0) ? cycObj.c2 : cycObj.c1;
                 h._cycleKm = cyc;
 
                 if (prev) {
@@ -4111,22 +4161,58 @@
             const items = fleetData.standardItems || [];
             const tbody = document.getElementById("cfgMaintBody");
             if (items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="color:#888; padding:20px;">Chưa có danh mục hạng mục chuẩn trên DS_XE.</td></tr>`;
-                return;
+                tbody.innerHTML = `<tr><td colspan="6" style="color:#888; padding:20px;">Chưa có danh mục hạng mục chuẩn trên DS_XE.</td></tr>`;
+            } else {
+                const rows = [];
+                for (let i = 0; i < items.length; i++) {
+                    const it = items[i];
+                    const itAttr = String(it.item || "").replace(/"/g, "&quot;");
+                    rows.push(`<tr data-cfg-item="${itAttr}">
+                        <td>${i + 1}</td>
+                        <td style="text-align:left;">${it.group}</td>
+                        <td style="text-align:left;">${it.item}</td>
+                        <td><input type="number" min="0" class="cfg-cycle-inp" value="${it.cycleKm || 0}" style="width:105px; margin:0; padding:5px 8px; text-align:right;"></td>
+                        <td><input type="number" min="0" class="cfg-cycle2-inp" value="${it.cycleKm2 || 0}" style="width:105px; margin:0; padding:5px 8px; text-align:right;"></td>
+                        <td><input type="number" min="0" class="cfg-warn-inp" value="${it.warnKm || 0}" style="width:105px; margin:0; padding:5px 8px; text-align:right;"></td>
+                    </tr>`);
+                }
+                tbody.innerHTML = rows.join("");
             }
-            const rows = [];
-            for (let i = 0; i < items.length; i++) {
-                const it = items[i];
-                const itAttr = String(it.item || "").replace(/"/g, "&quot;");
-                rows.push(`<tr data-cfg-item="${itAttr}">
-                    <td>${i + 1}</td>
-                    <td style="text-align:left;">${it.group}</td>
-                    <td style="text-align:left;">${it.item}</td>
-                    <td><input type="number" min="0" class="cfg-cycle-inp" value="${it.cycleKm || 0}" style="width:110px; margin:0; padding:5px 8px; text-align:right;"></td>
-                    <td><input type="number" min="0" class="cfg-warn-inp" value="${it.warnKm || 0}" style="width:110px; margin:0; padding:5px 8px; text-align:right;"></td>
-                </tr>`);
+
+            // Bảng khai báo xe áp dụng Chu kỳ 1 / Chu kỳ 2
+            const trucks = fleetData.trucks || [];
+            const carModeMap = th.carCycleModeMap || {};
+            const carBody = document.getElementById("cfgCarCycleBody");
+            if (trucks.length === 0) {
+                carBody.innerHTML = `<tr><td colspan="6" style="color:#888; padding:20px;">Chưa có danh sách xe trên DS_XE.</td></tr>`;
+            } else {
+                const cRows = [];
+                for (let i = 0; i < trucks.length; i++) {
+                    const tr = trucks[i];
+                    const np = tr.normPlate || normPlateJs(tr.plate);
+                    const mode = Number(carModeMap[np] || tr.cycleMode) === 2 ? 2 : 1;
+                    cRows.push(`<tr data-cfg-car-norm="${np}">
+                        <td>${i + 1}</td>
+                        <td>${tr.plate}</td>
+                        <td>${tr.brand || "-"}</td>
+                        <td>${tr.payload || "-"}</td>
+                        <td style="text-align:left;">${tr.driver || "-"}</td>
+                        <td>
+                            <select class="cfg-car-mode-sel" style="width:auto; margin:0; padding:5px 10px;">
+                                <option value="1" ${mode === 1 ? "selected" : ""}>Chu kỳ 1</option>
+                                <option value="2" ${mode === 2 ? "selected" : ""}>Chu kỳ 2</option>
+                            </select>
+                        </td>
+                    </tr>`);
+                }
+                carBody.innerHTML = cRows.join("");
             }
-            tbody.innerHTML = rows.join("");
+        }
+
+        function setAllCarCycleMode(mode) {
+            document.querySelectorAll("#cfgCarCycleBody .cfg-car-mode-sel").forEach(sel => {
+                sel.value = String(mode);
+            });
         }
 
         document.getElementById("cfgGeneralForm").addEventListener("submit", function (e) {
@@ -4170,6 +4256,7 @@
                 items.push({
                     item: tr.getAttribute("data-cfg-item"),
                     cycleKm: Number(tr.querySelector(".cfg-cycle-inp").value) || 0,
+                    cycleKm2: Number(tr.querySelector(".cfg-cycle2-inp").value) || 0,
                     warnKm: Number(tr.querySelector(".cfg-warn-inp").value) || 0
                 });
             }
@@ -4177,8 +4264,14 @@
                 alert("Chưa có dữ liệu hạng mục để lưu.");
                 return;
             }
+            const carCycleModeMap = {};
+            document.querySelectorAll("#cfgCarCycleBody tr[data-cfg-car-norm]").forEach(tr => {
+                const np = tr.getAttribute("data-cfg-car-norm");
+                const sel = tr.querySelector(".cfg-car-mode-sel");
+                if (np && sel) carCycleModeMap[np] = Number(sel.value) === 2 ? 2 : 1;
+            });
             const syncAllCars = document.getElementById("cfgSyncAllCars").checked;
-            const payload = { items: items, syncAllCars: syncAllCars, pass: passVal };
+            const payload = { items: items, carCycleModeMap: carCycleModeMap, syncAllCars: syncAllCars, pass: passVal };
             isSubmittingCfgMaint = true;
             setBtnLoading(document.getElementById("btnSaveMaintCfg"), true, "Đang lưu...", t("btnSaveMaintCfg"));
             jsonp(CONFIG.API + "?action=saveMaintenanceThresholds&data=" + encodeURIComponent(JSON.stringify(payload)), "saveMaintenanceThresholds");
