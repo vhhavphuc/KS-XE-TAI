@@ -998,6 +998,7 @@
                                 <th data-i18n="colCar">Xe</th>
                                 <th data-i18n="colItem">Hạng mục</th>
                                 <th data-i18n="bdWorkTypeLabel">Loại công việc</th>
+                                <th data-i18n="colCycle">Chu kỳ (Km)</th>
                                 <th data-i18n="colPrevKm">Km lần trước</th>
                                 <th data-i18n="bdKmLabel">Số Km TH</th>
                                 <th data-i18n="colDiffKm">Chênh lệch Km</th>
@@ -1008,7 +1009,7 @@
                             </tr>
                         </thead>
                         <tbody id="bdHistoryBody">
-                            <tr><td colspan="11" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
+                            <tr><td colspan="12" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -3413,12 +3414,13 @@
                 const key = normPlateJs(h.plate) + "|" + String(h.item || "").trim().toLowerCase();
                 const prev = lastByKey[key];
                 const curKm = Number(h.km) || 0;
+                const cyc = cycMap[String(h.item || "").trim().toLowerCase()] || 0;
+                h._cycleKm = cyc;
 
                 if (prev) {
                     h._prevKm = prev.km;
                     h._prevDate = prev.date;
                     if (curKm > 0 && prev.km > 0) {
-                        const cyc = cycMap[String(h.item || "").trim().toLowerCase()] || 0;
                         // Có chu kỳ: dương = sớm trước hạn X km, âm = quá hạn -X km; không chu kỳ: hiệu số Km
                         h._diffKm = cyc > 0 ? ((prev.km + cyc) - curKm) : (curKm - prev.km);
                     } else {
@@ -3474,7 +3476,7 @@
 
             const hBody = document.getElementById("bdHistoryBody");
             if (histList.length === 0) {
-                hBody.innerHTML = `<tr><td colspan="11" style="color:#888; padding:20px;">Không có lịch sử bảo dưỡng khớp bộ lọc.</td></tr>`;
+                hBody.innerHTML = `<tr><td colspan="12" style="color:#888; padding:20px;">Không có lịch sử bảo dưỡng khớp bộ lọc.</td></tr>`;
             } else {
                 const hRows = [];
                 for (let i = 0; i < histList.length; i++) {
@@ -3484,6 +3486,7 @@
                         <td>${h.plate}</td>
                         <td style="text-align:left;">${h.item}</td>
                         <td>${h.workType}</td>
+                        <td>${h._cycleKm ? formatNumber(h._cycleKm) : "-"}</td>
                         <td>${h._prevKm ? formatNumber(h._prevKm) : "-"}</td>
                         <td>${h.km ? formatNumber(h.km) : "-"}</td>
                         <td>${formatDeltaNum(h._diffKm)}</td>
