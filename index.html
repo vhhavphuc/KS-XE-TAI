@@ -1214,7 +1214,7 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbzS93Sb4uxII-Van0HiGYfjwzySJqbTqe-6SFQbP_yLXt_mep89tYagBTwWrsGSMjICDg/exec",
+            API: "https://script.google.com/macros/s/AKfycbw9-xHKCZsErvznAFqJKn-40Xvl7srAJKTKLK28856Ch7o9Q3cUCMJvaXG9hFO-3IusZw/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
             CARS_STORAGE_KEY: "fuel_cars_cache_v1",
@@ -2434,14 +2434,7 @@
                     document.getElementById("fleetStatus").textContent = "Lỗi dữ liệu đội xe: " + (data?.message || "Hãy kiểm tra đã copy 4 sheet và deploy ma.gs mới chưa.");
                     return;
                 }
-                fleetData = data;
-                fleetLoaded = true;
-                populateFleetDropdowns();
-                renderFleetOverview();
-                renderBaoDuongTables();
-                renderPhapLyTables();
-                renderThresholdsSettings();
-                document.getElementById("fleetStatus").textContent = `Cập nhật lúc ${data.updatedAt || ""} — ${data.trucks.length} xe tải, ${data.legalDrivers.length} lái xe.`;
+                applyFleetOverviewData(data);
                 return;
             }
 
@@ -2449,7 +2442,6 @@
                 isSubmittingBd = false;
                 setBtnLoading(document.getElementById("btnSubmitBd"), false, "Đang lưu...", t("btnSaveBd"));
                 if (data && data.status === "success") {
-                    alert("✅ " + data.message);
                     document.getElementById("bdDate").value = formatDateLocal(new Date());
                     document.getElementById("bdPlate").value = "";
                     clearBdItemSelection();
@@ -2458,7 +2450,9 @@
                     document.getElementById("bdCost").value = "";
                     document.getElementById("bdVendor").value = "";
                     document.getElementById("bdNote").value = "";
-                    loadFleetOverview(true);
+                    if (data.overview && data.overview.kpi) applyFleetOverviewData(data.overview);
+                    else loadFleetOverview(true);
+                    alert("✅ " + data.message);
                 } else {
                     alert("❌ Lỗi: " + (data?.message || "Không xác định"));
                 }
@@ -2469,13 +2463,14 @@
                 isSubmittingPl = false;
                 setBtnLoading(document.getElementById("btnSubmitPl"), false, "Đang lưu...", t("btnSavePl"));
                 if (data && data.status === "success") {
-                    alert("✅ " + data.message);
                     document.getElementById("plPlate").value = "";
                     clearPlPlateSelection();
                     document.getElementById("plDocType").value = "REG";
                     onPlDocTypeChange();
                     document.getElementById("plNewExp").value = "";
-                    loadFleetOverview(true);
+                    if (data.overview && data.overview.kpi) applyFleetOverviewData(data.overview);
+                    else loadFleetOverview(true);
+                    alert("✅ " + data.message);
                 } else {
                     alert("❌ Lỗi: " + (data?.message || "Không xác định"));
                 }
@@ -2486,11 +2481,12 @@
                 isSubmittingGplx = false;
                 setBtnLoading(document.getElementById("btnSubmitGplx"), false, "Đang lưu...", t("btnSaveGplx"));
                 if (data && data.status === "success") {
-                    alert("✅ " + data.message);
                     document.getElementById("gplxDriver").value = "";
                     document.getElementById("gplxClassInput").value = "";
                     document.getElementById("gplxNewExp").value = "";
-                    loadFleetOverview(true);
+                    if (data.overview && data.overview.kpi) applyFleetOverviewData(data.overview);
+                    else loadFleetOverview(true);
+                    alert("✅ " + data.message);
                 } else {
                     alert("❌ Lỗi: " + (data?.message || "Không xác định"));
                 }
@@ -2501,9 +2497,10 @@
                 isSubmittingCfgGen = false;
                 setBtnLoading(document.getElementById("btnSaveGeneralCfg"), false, "Đang lưu...", t("btnSaveGeneralCfg"));
                 if (data && data.status === "success") {
-                    alert("✅ " + data.message);
                     document.getElementById("cfgGeneralPass").value = "";
-                    loadFleetOverview(true);
+                    if (data.overview && data.overview.kpi) applyFleetOverviewData(data.overview);
+                    else loadFleetOverview(true);
+                    alert("✅ " + data.message);
                 } else {
                     alert("❌ Lỗi: " + (data?.message || "Không xác định"));
                 }
@@ -2514,9 +2511,10 @@
                 isSubmittingCfgMaint = false;
                 setBtnLoading(document.getElementById("btnSaveMaintCfg"), false, "Đang lưu...", t("btnSaveMaintCfg"));
                 if (data && data.status === "success") {
-                    alert("✅ " + data.message);
                     document.getElementById("cfgMaintPass").value = "";
-                    loadFleetOverview(true);
+                    if (data.overview && data.overview.kpi) applyFleetOverviewData(data.overview);
+                    else loadFleetOverview(true);
+                    alert("✅ " + data.message);
                 } else {
                     alert("❌ Lỗi: " + (data?.message || "Không xác định"));
                 }
@@ -3101,6 +3099,17 @@
         }
 
         // ===== QUẢN LÝ ĐỘI XE: TỔNG QUAN / BẢO DƯỠNG / PHÁP LÝ & CLICK-TO-JUMP =====
+        function applyFleetOverviewData(data) {
+            fleetData = data;
+            fleetLoaded = true;
+            populateFleetDropdowns();
+            renderFleetOverview();
+            renderBaoDuongTables();
+            renderPhapLyTables();
+            renderThresholdsSettings();
+            document.getElementById("fleetStatus").textContent = `Cập nhật lúc ${data.updatedAt || ""} — ${data.trucks.length} xe tải, ${data.legalDrivers.length} lái xe.`;
+        }
+
         function loadFleetOverview(force) {
             if (fleetLoaded && !force) return;
             setBtnLoading(document.getElementById("btnRefreshFleet"), true, "Đang tải...", t("btnRefresh"));
