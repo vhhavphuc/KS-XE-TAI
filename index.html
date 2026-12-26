@@ -7,8 +7,10 @@
     <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels"></script>
     <style>
+        body, input, select, button, table, th, td {
+            font-family: "Times New Roman", Times, serif;
+        }
         body {
-            font-family: Segoe UI, sans-serif;
             background: linear-gradient(120deg, #1e3c72, #2a5298);
             margin: 0;
             padding: 30px;
@@ -69,16 +71,108 @@
         /* Badge trạng thái Bảo dưỡng / Pháp lý & Click-to-Jump */
         .st-badge {
             display: inline-block;
-            padding: 3px 9px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 400;
             white-space: nowrap;
         }
         .st-over { background: #f8d7da; color: #b02a37; border: 1px solid #f1aeb5; }
         .st-soon { background: #fff3cd; color: #b45309; border: 1px solid #ffe69c; }
         .st-ok { background: #d1e7dd; color: #146c43; border: 1px solid #a3cfbb; }
         .st-na { background: #e9ecef; color: #555; }
+        /* Số chênh lệch âm = đỏ, dương = xanh, KHÔNG in đậm */
+        .num-neg { color: #dc3545; font-weight: 400; }
+        .num-pos { color: #198754; font-weight: 400; }
+        .num-zero { color: #555; font-weight: 400; }
+        /* Ô cảnh báo nổi bật: nền vàng, chữ đỏ in đậm (cho Niên hạn sắp/hết hạn và Trạng thái N) */
+        .cell-alert-yellow {
+            background-color: #fff3a1 !important;
+            color: #c00000 !important;
+            font-weight: 700 !important;
+        }
+        .cell-active-y {
+            color: #146c43;
+            font-weight: 600;
+        }
+        .legend-note {
+            font-size: 13px;
+            color: #475569;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 6px 10px;
+            margin: 6px 0 10px;
+        }
+        /* Thanh công cụ Lọc nhanh & Chỉnh cột cho từng bảng */
+        .table-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .table-quick-search {
+            width: 260px !important;
+            max-width: 100%;
+            margin: 0 !important;
+            padding: 6px 10px !important;
+            font-size: 14px;
+        }
+        .col-picker-wrap { position: relative; display: inline-block; }
+        .col-picker-btn {
+            background: #475569;
+            padding: 6px 12px;
+            font-size: 13px;
+            margin: 0;
+        }
+        .col-picker-btn:hover { background: #334155; }
+        .col-picker-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 105%;
+            z-index: 50;
+            background: white;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+            padding: 10px 12px;
+            min-width: 210px;
+            max-height: 280px;
+            overflow-y: auto;
+            text-align: left;
+        }
+        .col-picker-menu.open { display: block; }
+        .col-picker-menu label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 400;
+            font-size: 14px;
+            margin-bottom: 5px;
+            cursor: pointer;
+        }
+        .col-picker-menu input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+            padding: 0;
+        }
+        .th-resizer {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            cursor: col-resize;
+            user-select: none;
+        }
+        .th-resizer:hover { background: rgba(255, 255, 255, 0.45); }
+        .kpi-sub { font-size: 13px; margin-top: 4px; color: #334155; }
+        .kpi-sub .k-red { color: #dc3545; }
+        .kpi-sub .k-amber { color: #d97706; }
+        .kpi-sub .k-green { color: #198754; }
         .kpi-grid-6 {
             display: grid;
             grid-template-columns: repeat(6, 1fr);
@@ -125,14 +219,14 @@
         }
         .section-header h3 { margin: 0; }
 
-        /* Wrapper cho tất cả các bảng: kéo ngang mượt trên mobile + giữ cố định tiêu đề khi kéo dọc */
+        /* Wrapper cho tất cả các bảng: kẻ khung rõ ràng + kéo ngang mượt + cố định tiêu đề */
         .table-wrap {
             width: 100%;
-            max-height: 420px;
+            max-height: 440px;
             overflow: auto;
             -webkit-overflow-scrolling: touch;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
+            border: 1px solid #94a3b8;
+            border-radius: 6px;
         }
         table {
             width: 100%;
@@ -147,14 +241,19 @@
             background: #2a5298;
             color: white;
             white-space: nowrap;
+            border-right: 1px solid #4c73b8;
+            border-bottom: 2px solid #1e3c72;
         }
         th, td {
-            padding: 10px 10px;
-            border-bottom: 1px solid #e5e7eb;
+            padding: 7px 9px;
+            border-right: 1px solid #cbd5e1;
+            border-bottom: 1px solid #cbd5e1;
             text-align: center;
             white-space: nowrap;
         }
-        tbody tr:hover { background-color: #f8fafc; }
+        th:last-child, td:last-child { border-right: none; }
+        tbody tr:nth-child(even) { background-color: #fafcff; }
+        tbody tr:hover { background-color: #eef4ff; }
 
         .chart-wrap {
             width: 100%;
@@ -352,7 +451,7 @@
 <body>
     <div class="container">
         <div class="top-bar">
-            <h2 data-i18n="appTitle">⛽ BẢNG TỔNG HỢP THEO DÕI LÃNH DẦU DIEZEN QLK</h2>
+            <h2 data-i18n="appTitle">BẢNG THEO DÕI QUẢN LÝ XE TẢI HÀNG NGÀY – PHÒNG QLK</h2>
             <div class="lang-switch" title="Chuyển ngôn ngữ / 切換語言">
                 <span id="langLabelVi" class="active-lang">VN</span>
                 <label class="switch">
@@ -451,7 +550,7 @@
             <div class="card">
                 <h3 data-i18n="detailTableTitle">Bảng chi tiết nhu cầu lãnh dầu</h3>
                 <div class="table-wrap">
-                    <table>
+                    <table id="tblRecords">
                         <thead>
                             <tr>
                                 <th data-i18n="colStt">STT</th>
@@ -613,7 +712,7 @@
                     <span data-i18n="selectedPrefix">Đã chọn:</span> <strong id="selectedCar"></strong> - <span data-i18n="colDate">Ngày</span>: <strong id="selectedDate"></strong> - <strong id="selectedLan"></strong>
                 </div>
                 <div class="table-wrap">
-                    <table>
+                    <table id="tblUnapproved">
                         <thead>
                             <tr>
                                 <th style="width:48px" data-i18n="colSelect">Chọn</th>
@@ -654,30 +753,38 @@
             </div>
 
             <div class="kpi-grid-6">
-                <div class="stat stat-click stat-red" onclick="jumpToPhapLyFilter('QUA HAN')">
-                    <h3 id="kpiPlOver">0</h3><p data-i18n="kpiPlOver">PHÁP LÝ QUÁ HẠN</p>
+                <div class="stat stat-click stat-red" onclick="jumpToPhapLyType('REG')">
+                    <h3 id="kpiRegSummary">0 / 0</h3>
+                    <p data-i18n="kpiRegTitle">ĐĂNG KIỂM (QH / SH)</p>
                 </div>
-                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyFilter('SAP DEN HAN')">
-                    <h3 id="kpiPlSoon">0</h3><p data-i18n="kpiPlSoon">PHÁP LÝ SẮP HẠN</p>
+                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('BEN')">
+                    <h3 id="kpiBenSummary">0 / 0</h3>
+                    <p data-i18n="kpiBenTitle">KIỂM ĐỊNH BEN (QH / SH)</p>
+                </div>
+                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('INS')">
+                    <h3 id="kpiInsSummary">0 / 0</h3>
+                    <p data-i18n="kpiInsTitle">BẢO HIỂM (QH / SH)</p>
+                </div>
+                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('GPLX')">
+                    <h3 id="kpiGplxSummary">0 / 0</h3>
+                    <p data-i18n="kpiGplxTitle">GPLX LÁI XE (QH / SH)</p>
                 </div>
                 <div class="stat stat-click stat-red" onclick="jumpToBaoDuongFilter('', 'QUA HAN')">
-                    <h3 id="kpiBdOver">0</h3><p data-i18n="kpiBdOver">BẢO DƯỠNG QUÁ HẠN</p>
+                    <h3 id="kpiBdSummary">0 / 0</h3>
+                    <p data-i18n="kpiBdTitle">BẢO DƯỠNG (QH / SH)</p>
+                    <div class="kpi-sub"><span data-i18n="kpiBdOkShort">BT:</span> <span id="kpiBdOk">0</span></div>
                 </div>
-                <div class="stat stat-click stat-amber" onclick="jumpToBaoDuongFilter('', 'SAP DEN HAN')">
-                    <h3 id="kpiBdSoon">0</h3><p data-i18n="kpiBdSoon">BD SẮP ĐẾN HẠN</p>
-                </div>
-                <div class="stat stat-click stat-green" onclick="jumpToBaoDuongFilter('', 'BINH THUONG')">
-                    <h3 id="kpiBdOk">0</h3><p data-i18n="kpiBdOk">BD BÌNH THƯỜNG</p>
-                </div>
-                <div class="stat stat-click" onclick="setOverviewPriorityFilter('')">
-                    <h3 id="kpiActiveTrucks">0</h3><p data-i18n="kpiActiveTrucks">XE ĐANG HOẠT ĐỘNG</p>
+                <div class="stat stat-click stat-green" onclick="setOverviewPriorityFilter('')">
+                    <h3 id="kpiActiveTrucks">0</h3>
+                    <p data-i18n="kpiActiveTrucks">XE ĐANG HOẠT ĐỘNG (Y)</p>
                 </div>
             </div>
 
             <div class="card">
                 <h3 data-i18n="overviewTableTitle">Bảng tổng hợp trạng thái từng xe (Click vào từng cột để kiểm soát nhanh)</h3>
+                <div class="legend-note" data-i18n="abbrLegend">Ghi chú viết tắt: QH = Quá hạn | SH = Sắp hạn | CH = Còn hạn | BT = Bình thường | KC = Khẩn cấp | LL = Cần lên lịch | ÔĐ = Ổn định | Y = Đang hoạt động | N = Dừng hoạt động | K/A = Không áp dụng</div>
                 <div class="table-wrap">
-                    <table>
+                    <table id="tblOverview">
                         <thead>
                             <tr>
                                 <th data-i18n="colStt">STT</th>
@@ -781,9 +888,10 @@
                         </div>
                     </div>
                 </div>
+                <div class="legend-note" data-i18n="abbrLegendBd">Ghi chú: QH = Quá hạn | SH = Sắp hạn | BT = Bình thường | Km còn lại / Chênh lệch: số âm màu đỏ (quá hạn), số dương màu xanh (trước hạn).</div>
                 <p id="bdTrackStatus" class="status-hint"></p>
                 <div class="table-wrap">
-                    <table>
+                    <table id="tblBdTrack">
                         <thead>
                             <tr>
                                 <th data-i18n="colCar">Xe</th>
@@ -808,21 +916,24 @@
             <div class="card">
                 <h3 data-i18n="bdHistoryTitle">Lịch sử bảo dưỡng & sửa chữa gần đây</h3>
                 <div class="table-wrap">
-                    <table>
+                    <table id="tblBdHistory">
                         <thead>
                             <tr>
                                 <th data-i18n="colDate">Ngày</th>
                                 <th data-i18n="colCar">Xe</th>
                                 <th data-i18n="colItem">Hạng mục</th>
                                 <th data-i18n="bdWorkTypeLabel">Loại công việc</th>
-                                <th data-i18n="bdKmLabel">Số Km</th>
+                                <th data-i18n="colPrevKm">Km lần trước</th>
+                                <th data-i18n="bdKmLabel">Số Km TH</th>
+                                <th data-i18n="colDiffKm">Chênh lệch Km</th>
+                                <th data-i18n="colDiffDays">Cách lần trước (Ngày)</th>
                                 <th data-i18n="bdCostLabel">Chi phí (VNĐ)</th>
                                 <th data-i18n="bdVendorLabel">Gara</th>
                                 <th data-i18n="bdNoteLabel">Ghi chú</th>
                             </tr>
                         </thead>
                         <tbody id="bdHistoryBody">
-                            <tr><td colspan="8" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
+                            <tr><td colspan="11" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -878,8 +989,9 @@
                         <button id="btnRefreshPl" class="btn-refresh" onclick="loadFleetOverview(true)" data-i18n="btnRefresh">Làm mới</button>
                     </div>
                 </div>
+                <div class="legend-note" data-i18n="abbrLegendPl">Ghi chú: QH = Quá hạn | SH = Sắp hạn | CH = Còn hạn | K/A = Không áp dụng | Số ngày âm màu đỏ, dương màu xanh.</div>
                 <div class="table-wrap">
-                    <table>
+                    <table id="tblPlCar">
                         <thead>
                             <tr>
                                 <th data-i18n="colCar">Xe</th>
@@ -905,7 +1017,7 @@
             <div class="card" id="gplxSectionCard">
                 <h3 data-i18n="plDriverTableTitle">Bảng 2: Quản lý Hạn GPLX — Toàn bộ Lái xe (Chính thức & Dự phòng)</h3>
                 <div class="table-wrap">
-                    <table>
+                    <table id="tblPlDriver">
                         <thead>
                             <tr>
                                 <th data-i18n="colStt">STT</th>
@@ -930,7 +1042,7 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbxG-_95fr0bBNIG6XDBF8uFDPZB12KSTjcOWChPc-vNgWwt9IfgnMKcHf0GUhtLjB4PKQ/exec",
+            API: "https://script.google.com/macros/s/AKfycbw7mLM0DUHxceE3CEVv6Q-VDPUTmfBiOwXipPDKz_PEyvDaYAjoCHs9j7YbZvJZlmzI4Q/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
             CARS_STORAGE_KEY: "fuel_cars_cache_v1",
@@ -944,8 +1056,8 @@
         // ===== ĐA NGÔN NGỮ: TIẾNG VIỆT (vi) / TIẾNG TRUNG PHỒN THỂ (zh) =====
         const I18N = {
             vi: {
-                pageTitle: "Bảng tổng hợp theo dõi lãnh dầu Diezen QLK",
-                appTitle: "⛽ BẢNG TỔNG HỢP THEO DÕI LÃNH DẦU DIEZEN QLK",
+                pageTitle: "BẢNG THEO DÕI QUẢN LÝ XE TẢI HÀNG NGÀY – PHÒNG QLK",
+                appTitle: "BẢNG THEO DÕI QUẢN LÝ XE TẢI HÀNG NGÀY – PHÒNG QLK",
                 tabDangKy: "ĐĂNG KÝ DẦU",
                 tabTongHop: "TỔNG HỢP DẦU",
                 tabDuyetXe: "DUYỆT XE",
@@ -960,10 +1072,35 @@
                 prioStable: "Ổn định",
                 kpiPlOver: "PHÁP LÝ QUÁ HẠN",
                 kpiPlSoon: "PHÁP LÝ SẮP HẠN",
+                kpiRegTitle: "ĐĂNG KIỂM (QH / SH)",
+                kpiBenTitle: "KIỂM ĐỊNH BEN (QH / SH)",
+                kpiInsTitle: "BẢO HIỂM (QH / SH)",
+                kpiGplxTitle: "GPLX LÁI XE (QH / SH)",
+                kpiBdTitle: "BẢO DƯỠNG (QH / SH)",
+                kpiBdOkShort: "BT:",
                 kpiBdOver: "BẢO DƯỠNG QUÁ HẠN",
                 kpiBdSoon: "BD SẮP ĐẾN HẠN",
                 kpiBdOk: "BD BÌNH THƯỜNG",
-                kpiActiveTrucks: "XE ĐANG HOẠT ĐỘNG",
+                kpiActiveTrucks: "XE ĐANG HOẠT ĐỘNG (Y)",
+                abbrLegend: "Ghi chú viết tắt: QH = Quá hạn | SH = Sắp hạn | CH = Còn hạn | BT = Bình thường | KC = Khẩn cấp | LL = Cần lên lịch | ÔĐ = Ổn định | Y = Đang hoạt động | N = Dừng hoạt động | K/A = Không áp dụng",
+                abbrLegendBd: "Ghi chú: QH = Quá hạn | SH = Sắp hạn | BT = Bình thường | Km còn lại / Chênh lệch: số âm màu đỏ (quá hạn), số dương màu xanh (trước hạn).",
+                abbrLegendPl: "Ghi chú: QH = Quá hạn | SH = Sắp hạn | CH = Còn hạn | K/A = Không áp dụng | Số ngày âm màu đỏ, dương màu xanh.",
+                colPrevKm: "Km lần trước",
+                colDiffKm: "Chênh lệch Km",
+                colDiffDays: "Cách lần trước (Ngày)",
+                stQuaHan: "QH",
+                stSapHan: "SH",
+                stConHan: "CH",
+                stBinhThuong: "BT",
+                stKhanCap: "KC",
+                stCanLenLich: "LL",
+                stOnDinh: "ÔĐ",
+                stKhongApDung: "K/A",
+                stChuaCo: "Chưa có",
+                quickSearchPh: "Lọc nhanh trong bảng...",
+                btnCols: "⚙ Cột",
+                btnResetCols: "Đặt lại cột mặc định",
+                unitDay: "ngày",
                 overviewTableTitle: "Bảng tổng hợp trạng thái từng xe (Click vào từng cột để kiểm soát nhanh)",
                 colCurKm: "Km hiện tại",
                 colLegalStatus: "Pháp lý",
@@ -1098,8 +1235,8 @@
                 chartMonthUnit: "Lít dầu"
             },
             zh: {
-                pageTitle: "柴油領用追蹤彙總表 (QLK)",
-                appTitle: "⛽ 柴油領用追蹤彙總表 (QLK)",
+                pageTitle: "每日貨車管理追蹤表 – QLK 部門",
+                appTitle: "每日貨車管理追蹤表 – QLK 部門",
                 tabDangKy: "領油登記",
                 tabTongHop: "油料統計",
                 tabDuyetXe: "車輛核准",
@@ -1114,10 +1251,35 @@
                 prioStable: "正常",
                 kpiPlOver: "證照逾期",
                 kpiPlSoon: "證照將到期",
+                kpiRegTitle: "登檢 (逾期 / 將到期)",
+                kpiBenTitle: "尾門檢驗 (逾期 / 將到期)",
+                kpiInsTitle: "保險 (逾期 / 將到期)",
+                kpiGplxTitle: "司機駕照 (逾期 / 將到期)",
+                kpiBdTitle: "定期保養 (逾期 / 將到期)",
+                kpiBdOkShort: "正常:",
                 kpiBdOver: "保養逾期",
                 kpiBdSoon: "保養將到期",
                 kpiBdOk: "保養正常",
-                kpiActiveTrucks: "營運中車輛",
+                kpiActiveTrucks: "營運中車輛 (Y)",
+                abbrLegend: "備註：逾期 = 已過期 | 將到期 = 即將到期 | 有效 = 尚在效期 | 正常 = 正常 | 緊急 = 緊急 | 排程 = 需排程 | 穩定 = 穩定 | Y = 營運中 | N = 停用 | 不適用 = 不適用",
+                abbrLegendBd: "備註：逾期 = 已過期 | 將到期 = 即將到期 | 正常 = 正常 | 剩餘里程／差異：負數紅字（逾期），正數綠字（提前）。",
+                abbrLegendPl: "備註：逾期 = 已過期 | 將到期 = 即將到期 | 有效 = 尚在效期 | 不適用 = 不適用 | 負天數紅字，正天數綠字。",
+                colPrevKm: "上次里程",
+                colDiffKm: "里程差異",
+                colDiffDays: "距上次 (天)",
+                stQuaHan: "逾期",
+                stSapHan: "將到期",
+                stConHan: "有效",
+                stBinhThuong: "正常",
+                stKhanCap: "緊急",
+                stCanLenLich: "排程",
+                stOnDinh: "穩定",
+                stKhongApDung: "不適用",
+                stChuaCo: "未輸入",
+                quickSearchPh: "快速篩選表格...",
+                btnCols: "⚙ 欄位",
+                btnResetCols: "重設預設欄位",
+                unitDay: "天",
                 overviewTableTitle: "各車狀態彙總表（點擊欄位快速跳轉控管）",
                 colCurKm: "目前里程",
                 colLegalStatus: "證照狀態",
@@ -1314,6 +1476,12 @@
             if (duyetXeLoaded) renderUnapprovedTable(unapprovedRecords);
             if (selectedRecord) selectedLanEl.textContent = t("lanLabel", { n: selectedRecord.lan });
             if (pivotLoaded) buildPivot();
+            if (fleetLoaded) {
+                renderFleetOverview();
+                renderBaoDuongTables();
+                renderPhapLyTables();
+            }
+            refreshTableToolbarsI18n();
 
             if (chartDay) {
                 chartDay.data.datasets[0].label = t("chartUnit");
@@ -2151,6 +2319,7 @@
                 </tr>`;
             }
             recordsTable.innerHTML = parts.join("");
+            applyTableSettings("tblRecords");
         }
 
         function renderUnapprovedTable(data) {
@@ -2189,6 +2358,7 @@
             unapprovedCount.textContent = data.length > len
                 ? t("showingUnapproved", { shown: len, total: data.length })
                 : t("totalUnapproved", { n: data.length });
+            applyTableSettings("tblUnapproved");
         }
 
         unapprovedTable.addEventListener("click", function (e) {
@@ -2679,19 +2849,51 @@
             jsonp(CONFIG.API + "?action=getFleetOverview", "fleetOverview");
         }
 
-        function renderStatusBadge(st, extra) {
+        function formatDeltaNum(val, suffix) {
+            if (val === null || val === undefined || val === "" || isNaN(Number(val))) return "-";
+            const n = Number(val);
+            const cls = n < 0 ? "num-neg" : (n > 0 ? "num-pos" : "num-zero");
+            const txt = (n > 0 ? "+" : "") + formatNumber(n) + (suffix ? (" " + suffix) : "");
+            return `<span class="${cls}">${txt}</span>`;
+        }
+
+        function formatDateDMY(ymd) {
+            if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || "-";
+            const p = ymd.split("-");
+            return `${p[2]}/${p[1]}/${p[0]}`;
+        }
+
+        function renderStatusBadge(st, daysVal) {
             const raw = String(st || "").trim();
             const upper = raw.toUpperCase();
             let cls = "st-na";
-            if (upper.indexOf("QUA HAN") !== -1 || upper === "KHAN CAP" || upper === "DUNG HOAT DONG") {
-                cls = "st-over";
-            } else if (upper.indexOf("SAP") !== -1 || upper === "CAN LEN LICH") {
-                cls = "st-soon";
-            } else if (upper === "CON HAN" || upper === "BINH THUONG" || upper === "ON DINH" || upper === "DANG HOAT DONG") {
-                cls = "st-ok";
+            let label = raw || "-";
+
+            if (upper.indexOf("QUA HAN") !== -1) {
+                cls = "st-over"; label = t("stQuaHan");
+            } else if (upper === "KHAN CAP") {
+                cls = "st-over"; label = t("stKhanCap");
+            } else if (upper.indexOf("SAP") !== -1) {
+                cls = "st-soon"; label = t("stSapHan");
+            } else if (upper === "CAN LEN LICH") {
+                cls = "st-soon"; label = t("stCanLenLich");
+            } else if (upper === "CON HAN") {
+                cls = "st-ok"; label = t("stConHan");
+            } else if (upper === "BINH THUONG") {
+                cls = "st-ok"; label = t("stBinhThuong");
+            } else if (upper === "ON DINH") {
+                cls = "st-ok"; label = t("stOnDinh");
+            } else if (upper === "KHONG AP DUNG") {
+                cls = "st-na"; label = t("stKhongApDung");
+            } else if (upper.indexOf("CHUA") !== -1) {
+                cls = "st-na"; label = t("stChuaCo");
             }
-            const label = extra ? `${raw} (${extra})` : (raw || "-");
-            return `<span class="st-badge ${cls}">${label}</span>`;
+
+            let html = `<span class="st-badge ${cls}">${label}</span>`;
+            if (daysVal !== undefined && daysVal !== null && daysVal !== "") {
+                html += ` ${formatDeltaNum(daysVal, t("unitDay"))}`;
+            }
+            return html;
         }
 
         function populateFleetDropdowns() {
@@ -2752,10 +2954,11 @@
         function renderFleetOverview() {
             if (!fleetData) return;
             const k = fleetData.kpi || {};
-            document.getElementById("kpiPlOver").textContent = k.plOver || 0;
-            document.getElementById("kpiPlSoon").textContent = k.plSoon || 0;
-            document.getElementById("kpiBdOver").textContent = k.bdOver || 0;
-            document.getElementById("kpiBdSoon").textContent = k.bdSoon || 0;
+            document.getElementById("kpiRegSummary").innerHTML = `<span class="num-neg">${k.regOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.regSoon || 0}</span>`;
+            document.getElementById("kpiBenSummary").innerHTML = `<span class="num-neg">${k.benOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.benSoon || 0}</span>`;
+            document.getElementById("kpiInsSummary").innerHTML = `<span class="num-neg">${k.insOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.insSoon || 0}</span>`;
+            document.getElementById("kpiGplxSummary").innerHTML = `<span class="num-neg">${k.gplxOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.gplxSoon || 0}</span>`;
+            document.getElementById("kpiBdSummary").innerHTML = `<span class="num-neg">${k.bdOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.bdSoon || 0}</span>`;
             document.getElementById("kpiBdOk").textContent = k.bdOk || 0;
             document.getElementById("kpiActiveTrucks").textContent = `${k.activeTrucks || 0}/${k.totalTrucks || 0}`;
 
@@ -2764,6 +2967,7 @@
 
             if (list.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="10" style="color:#888; padding:20px;">Không có xe nào khớp bộ lọc.</td></tr>`;
+                applyTableSettings("tblOverview");
                 return;
             }
 
@@ -2780,20 +2984,38 @@
                     ? `<span class="st-badge st-soon click-link" onclick="jumpToBaoDuongFilter('${pEsc}','SAP DEN HAN')">${tr.bdSoon}</span>`
                     : `<span style="color:#999;">0</span>`;
 
+                // Trạng thái xe: Y (đang hoạt động), N (dừng hoạt động - chữ đỏ đậm nền vàng)
+                const isRunning = String(tr.statusXe || "").toUpperCase() === "DANG HOAT DONG";
+                const statusXeCell = isRunning
+                    ? `<td class="cell-active-y">Y</td>`
+                    : `<td class="cell-alert-yellow">N</td>`;
+
+                // Niên hạn: còn hạn -> chỉ hiển thị năm; sắp hết hạn hoặc quá hạn -> hiển thị ngày (chữ đỏ đậm nền vàng)
+                const nhSt = String(tr.nienHanStatus || "").toUpperCase();
+                let nienHanCell = `<td>-</td>`;
+                if (nhSt === "CON HAN" && tr.nienHanExp) {
+                    nienHanCell = `<td class="num-pos">${tr.nienHanExp.slice(0, 4)}</td>`;
+                } else if ((nhSt === "SAP HET HAN" || nhSt === "QUA HAN") && tr.nienHanExp) {
+                    nienHanCell = `<td class="cell-alert-yellow">${formatDateDMY(tr.nienHanExp)}</td>`;
+                } else if (tr.nienHanExp) {
+                    nienHanCell = `<td>${formatDateDMY(tr.nienHanExp)}</td>`;
+                }
+
                 rows.push(`<tr>
                     <td>${i + 1}</td>
                     <td><span class="click-link" title="Xem bảo dưỡng xe này" onclick="jumpToBaoDuongFilter('${pEsc}','')">${tr.plate}</span></td>
-                    <td><span class="click-link" title="Xem GPLX lái xe này" onclick="jumpToDriverGplx('${dEsc}')">${tr.driver || "-"}</span></td>
+                    <td style="text-align:left;"><span class="click-link" title="Xem GPLX lái xe này" onclick="jumpToDriverGplx('${dEsc}')">${tr.driver || "-"}</span></td>
                     <td><span class="click-link" title="Xem lịch sử dầu & Km" onclick="jumpToFuelCar('${pEsc}')">${kmTxt}</span></td>
                     <td><span class="click-link" title="Xem chi tiết pháp lý xe này" onclick="jumpToPhapLyCar('${pEsc}')">${renderStatusBadge(tr.plStatus)}</span></td>
                     <td>${bdOverHtml}</td>
                     <td>${bdSoonHtml}</td>
                     <td>${renderStatusBadge(tr.priority)}</td>
-                    <td>${renderStatusBadge(tr.statusXe)}</td>
-                    <td>${renderStatusBadge(tr.nienHanStatus, tr.nienHanExp ? tr.nienHanExp.slice(0, 4) : "")}</td>
+                    ${statusXeCell}
+                    ${nienHanCell}
                 </tr>`);
             }
             tbody.innerHTML = rows.join("");
+            applyTableSettings("tblOverview");
         }
 
         function clearBaoDuongFilter() {
@@ -2834,36 +3056,40 @@
                     const pEsc = m.plate.replace(/'/g, "\\'");
                     const itEsc = m.item.replace(/'/g, "\\'");
                     rows.push(`<tr style="cursor:pointer" onclick="prefillBaoDuongForm('${pEsc}','${itEsc}',${m.curKm || 0})">
-                        <td><strong>${m.plate}</strong></td>
+                        <td>${m.plate}</td>
                         <td style="text-align:left;">${m.group}</td>
                         <td style="text-align:left;">${m.item}</td>
                         <td>${m.cycleKm ? formatNumber(m.cycleKm) : "-"}</td>
                         <td>${m.lastKm ? formatNumber(m.lastKm) : "-"}</td>
-                        <td>${m.lastDate || "-"}</td>
+                        <td>${m.lastDate ? formatDateDMY(m.lastDate) : "-"}</td>
                         <td>${m.dueKm ? formatNumber(m.dueKm) : "-"}</td>
                         <td>${m.curKm ? formatNumber(m.curKm) : "-"}</td>
-                        <td><strong>${m.remKm !== null ? formatNumber(m.remKm) : "-"}</strong></td>
+                        <td>${formatDeltaNum(m.remKm)}</td>
                         <td>${renderStatusBadge(m.status)}</td>
                     </tr>`);
                 }
                 tbody.innerHTML = rows.join("");
             }
+            applyTableSettings("tblBdTrack");
 
-            // Lịch sử bảo dưỡng
+            // Lịch sử bảo dưỡng (kèm Km lần trước, Chênh lệch Km, Cách lần trước bao nhiêu ngày)
             const histList = (fleetData.history || []).filter(h => !carFilterNorm || normPlateJs(h.plate) === carFilterNorm);
             const hBody = document.getElementById("bdHistoryBody");
             if (histList.length === 0) {
-                hBody.innerHTML = `<tr><td colspan="8" style="color:#888; padding:20px;">Chưa có lịch sử bảo dưỡng.</td></tr>`;
+                hBody.innerHTML = `<tr><td colspan="11" style="color:#888; padding:20px;">Chưa có lịch sử bảo dưỡng.</td></tr>`;
             } else {
                 const hRows = [];
                 for (let i = 0; i < histList.length; i++) {
                     const h = histList[i];
                     hRows.push(`<tr>
-                        <td>${h.date || "-"}</td>
+                        <td>${h.date ? formatDateDMY(h.date) : "-"}</td>
                         <td>${h.plate}</td>
                         <td style="text-align:left;">${h.item}</td>
                         <td>${h.workType}</td>
+                        <td>${h.prevKm ? formatNumber(h.prevKm) : "-"}</td>
                         <td>${h.km ? formatNumber(h.km) : "-"}</td>
+                        <td>${formatDeltaNum(h.diffKm)}</td>
+                        <td>${formatDeltaNum(h.diffDays, t("unitDay"))}</td>
                         <td>${h.cost ? formatNumber(h.cost) : "-"}</td>
                         <td>${h.vendor || ""}</td>
                         <td style="text-align:left;">${h.note || ""}</td>
@@ -2871,6 +3097,7 @@
                 }
                 hBody.innerHTML = hRows.join("");
             }
+            applyTableSettings("tblBdHistory");
         }
 
         function prefillBaoDuongForm(plate, item, curKm) {
@@ -2907,21 +3134,22 @@
                     const cNorm = c.normPlate || normPlateJs(c.plate);
                     const flash = hlNorm && cNorm === hlNorm ? "row-flash" : "";
                     rows.push(`<tr class="${flash}" data-pl-norm="${cNorm}" style="cursor:pointer" onclick="document.getElementById('plPlate').value='${pEsc}'">
-                        <td><strong>${c.plate}</strong></td>
+                        <td>${c.plate}</td>
                         <td style="text-align:left;">${c.driver}</td>
-                        <td>${c.regExp || "-"}</td>
-                        <td>${renderStatusBadge(c.regStatus, c.regDays !== null ? c.regDays + "d" : "")}</td>
-                        <td>${c.hasBen ? (c.benExp || "-") : "-"}</td>
-                        <td>${renderStatusBadge(c.benStatus, c.benDays !== null ? c.benDays + "d" : "")}</td>
-                        <td>${c.insExp || "-"}</td>
-                        <td>${renderStatusBadge(c.insStatus, c.insDays !== null ? c.insDays + "d" : "")}</td>
-                        <td>${c.gplxExp || "-"}</td>
-                        <td>${renderStatusBadge(c.gplxStatus, c.gplxDays !== null ? c.gplxDays + "d" : "")}</td>
-                        <td>${c.nienHanExp || "-"}</td>
+                        <td>${c.regExp ? formatDateDMY(c.regExp) : "-"}</td>
+                        <td>${renderStatusBadge(c.regStatus, c.regDays)}</td>
+                        <td>${c.hasBen ? (c.benExp ? formatDateDMY(c.benExp) : "-") : "-"}</td>
+                        <td>${renderStatusBadge(c.benStatus, c.benDays)}</td>
+                        <td>${c.insExp ? formatDateDMY(c.insExp) : "-"}</td>
+                        <td>${renderStatusBadge(c.insStatus, c.insDays)}</td>
+                        <td>${c.gplxExp ? formatDateDMY(c.gplxExp) : "-"}</td>
+                        <td>${renderStatusBadge(c.gplxStatus, c.gplxDays)}</td>
+                        <td>${c.nienHanExp ? formatDateDMY(c.nienHanExp) : "-"}</td>
                     </tr>`);
                 }
                 cBody.innerHTML = rows.join("");
             }
+            applyTableSettings("tblPlCar");
 
             const drvList = (fleetData.legalDrivers || []).filter(d => !stFilter || d.status === stFilter);
             const dBody = document.getElementById("plDriverBody");
@@ -2936,16 +3164,28 @@
                     dRows.push(`<tr class="${flash}" data-gplx-driver="${d.driver}" style="cursor:pointer" onclick="document.getElementById('gplxDriver').value='${dEsc}'">
                         <td>${i + 1}</td>
                         <td>${d.role}</td>
-                        <td style="text-align:left;"><strong>${d.driver}</strong></td>
+                        <td style="text-align:left;">${d.driver}</td>
                         <td>${d.gplxClass}</td>
-                        <td>${d.gplxExp || "-"}</td>
-                        <td><strong>${d.daysLeft !== null ? d.daysLeft : "-"}</strong></td>
+                        <td>${d.gplxExp ? formatDateDMY(d.gplxExp) : "-"}</td>
+                        <td>${formatDeltaNum(d.daysLeft)}</td>
                         <td>${renderStatusBadge(d.status)}</td>
                         <td>${d.assignedCar || ""}</td>
                         <td style="text-align:left;">${d.note || ""}</td>
                     </tr>`);
                 }
                 dBody.innerHTML = dRows.join("");
+            }
+            applyTableSettings("tblPlDriver");
+        }
+
+        function jumpToPhapLyType(docType) {
+            activateTabByName("PhapLy");
+            document.getElementById("plFilterStatus").value = "";
+            renderPhapLyTables();
+            if (docType === "GPLX") {
+                document.getElementById("gplxSectionCard").scrollIntoView({ behavior: "smooth", block: "start" });
+            } else {
+                document.getElementById("tblPlCar").scrollIntoView({ behavior: "smooth", block: "center" });
             }
         }
 
@@ -3140,7 +3380,195 @@
             jsonp(CONFIG.API + "?action=add&data=" + encodeURIComponent(JSON.stringify(data)), "add");
         });
 
+        // ===== LỌC NHANH & CHỈNH CỘT LƯU LOCALSTORAGE CHO TẤT CẢ CÁC BẢNG =====
+        const MANAGED_TABLES = ["tblRecords", "tblUnapproved", "tblOverview", "tblBdTrack", "tblBdHistory", "tblPlCar", "tblPlDriver"];
+
+        function getTableCfg(tblId) {
+            try {
+                const raw = localStorage.getItem("fuel_tbl_cfg_v1_" + tblId);
+                return raw ? JSON.parse(raw) : { hidden: {}, widths: {} };
+            } catch (e) {
+                return { hidden: {}, widths: {} };
+            }
+        }
+
+        function saveTableCfg(tblId, cfg) {
+            try {
+                localStorage.setItem("fuel_tbl_cfg_v1_" + tblId, JSON.stringify(cfg));
+            } catch (e) {}
+        }
+
+        function applyTableSettings(tblId) {
+            const tbl = document.getElementById(tblId);
+            if (!tbl) return;
+            const cfg = getTableCfg(tblId);
+            const ths = tbl.querySelectorAll("thead th");
+            const rows = tbl.querySelectorAll("tbody tr");
+
+            for (let c = 0; c < ths.length; c++) {
+                const hide = Boolean(cfg.hidden && cfg.hidden[c]);
+                ths[c].style.display = hide ? "none" : "";
+                if (cfg.widths && cfg.widths[c]) {
+                    ths[c].style.minWidth = cfg.widths[c] + "px";
+                    ths[c].style.width = cfg.widths[c] + "px";
+                } else {
+                    ths[c].style.minWidth = "";
+                    ths[c].style.width = "";
+                }
+            }
+
+            const searchInput = document.querySelector(`.table-quick-search[data-for="${tblId}"]`);
+            const q = searchInput ? searchInput.value.trim().toLowerCase() : "";
+
+            for (let r = 0; r < rows.length; r++) {
+                const tr = rows[r];
+                const tds = tr.children;
+                if (tds.length === ths.length) {
+                    for (let c = 0; c < tds.length; c++) {
+                        tds[c].style.display = (cfg.hidden && cfg.hidden[c]) ? "none" : "";
+                    }
+                }
+                if (q) {
+                    const txt = tr.textContent.toLowerCase();
+                    tr.style.display = txt.indexOf(q) !== -1 ? "" : "none";
+                } else {
+                    tr.style.display = "";
+                }
+            }
+        }
+
+        function initTableTools(tblId) {
+            const tbl = document.getElementById(tblId);
+            if (!tbl || tbl.dataset.toolsInit === "1") return;
+            tbl.dataset.toolsInit = "1";
+
+            const wrap = tbl.closest(".table-wrap");
+            if (!wrap) return;
+
+            const toolbar = document.createElement("div");
+            toolbar.className = "table-toolbar";
+
+            const search = document.createElement("input");
+            search.type = "search";
+            search.className = "table-quick-search";
+            search.dataset.for = tblId;
+            search.placeholder = t("quickSearchPh");
+            search.addEventListener("input", function () {
+                applyTableSettings(tblId);
+            });
+
+            const pickerWrap = document.createElement("div");
+            pickerWrap.className = "col-picker-wrap";
+
+            const pickerBtn = document.createElement("button");
+            pickerBtn.type = "button";
+            pickerBtn.className = "col-picker-btn";
+            pickerBtn.textContent = t("btnCols");
+
+            const menu = document.createElement("div");
+            menu.className = "col-picker-menu";
+
+            function buildMenu() {
+                const cfg = getTableCfg(tblId);
+                const ths = tbl.querySelectorAll("thead th");
+                menu.innerHTML = "";
+                for (let c = 0; c < ths.length; c++) {
+                    const lbl = document.createElement("label");
+                    const cb = document.createElement("input");
+                    cb.type = "checkbox";
+                    cb.checked = !(cfg.hidden && cfg.hidden[c]);
+                    cb.addEventListener("change", (function (colIdx) {
+                        return function () {
+                            const cur = getTableCfg(tblId);
+                            if (!cur.hidden) cur.hidden = {};
+                            cur.hidden[colIdx] = !this.checked;
+                            saveTableCfg(tblId, cur);
+                            applyTableSettings(tblId);
+                        };
+                    })(c));
+                    lbl.appendChild(cb);
+                    lbl.appendChild(document.createTextNode(ths[c].textContent.trim()));
+                    menu.appendChild(lbl);
+                }
+                const resetBtn = document.createElement("button");
+                resetBtn.type = "button";
+                resetBtn.style.cssText = "width:100%; margin-top:6px; padding:6px; font-size:12px; background:#64748b;";
+                resetBtn.textContent = t("btnResetCols");
+                resetBtn.addEventListener("click", function () {
+                    saveTableCfg(tblId, { hidden: {}, widths: {} });
+                    applyTableSettings(tblId);
+                    buildMenu();
+                });
+                menu.appendChild(resetBtn);
+            }
+
+            pickerBtn.addEventListener("click", function (e) {
+                e.stopPropagation();
+                document.querySelectorAll(".col-picker-menu.open").forEach(m => {
+                    if (m !== menu) m.classList.remove("open");
+                });
+                buildMenu();
+                menu.classList.toggle("open");
+            });
+
+            pickerWrap.appendChild(pickerBtn);
+            pickerWrap.appendChild(menu);
+            toolbar.appendChild(search);
+            toolbar.appendChild(pickerWrap);
+            wrap.parentNode.insertBefore(toolbar, wrap);
+
+            // Kéo chỉnh độ rộng từng cột (lưu vào localStorage)
+            const ths = tbl.querySelectorAll("thead th");
+            for (let c = 0; c < ths.length; c++) {
+                ths[c].style.position = "sticky";
+                const resizer = document.createElement("span");
+                resizer.className = "th-resizer";
+                resizer.addEventListener("mousedown", (function (colIdx, thEl) {
+                    return function (ev) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        const startX = ev.pageX;
+                        const startW = thEl.offsetWidth;
+                        function onMove(mv) {
+                            const newW = Math.max(45, startW + (mv.pageX - startX));
+                            thEl.style.minWidth = newW + "px";
+                            thEl.style.width = newW + "px";
+                        }
+                        function onUp() {
+                            document.removeEventListener("mousemove", onMove);
+                            document.removeEventListener("mouseup", onUp);
+                            const cur = getTableCfg(tblId);
+                            if (!cur.widths) cur.widths = {};
+                            cur.widths[colIdx] = thEl.offsetWidth;
+                            saveTableCfg(tblId, cur);
+                        }
+                        document.addEventListener("mousemove", onMove);
+                        document.addEventListener("mouseup", onUp);
+                    };
+                })(c, ths[c]));
+                ths[c].appendChild(resizer);
+            }
+
+            applyTableSettings(tblId);
+        }
+
+        function refreshTableToolbarsI18n() {
+            document.querySelectorAll(".table-quick-search").forEach(inp => {
+                inp.placeholder = t("quickSearchPh");
+            });
+            document.querySelectorAll(".col-picker-btn").forEach(btn => {
+                btn.textContent = t("btnCols");
+            });
+        }
+
+        document.addEventListener("click", function (e) {
+            if (!e.target.closest(".col-picker-wrap")) {
+                document.querySelectorAll(".col-picker-menu.open").forEach(m => m.classList.remove("open"));
+            }
+        });
+
         // ===== INIT (SIÊU NHẸ: chỉ tải cars + lastKmByCar) =====
+        MANAGED_TABLES.forEach(initTableTools);
         document.getElementById("langToggle").addEventListener("change", function (e) {
             applyLanguage(e.target.checked ? "zh" : "vi");
         });
