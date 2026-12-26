@@ -981,6 +981,9 @@
                 <div class="section-header">
                     <h3 data-i18n="plCarTableTitle">Bảng 1: Theo dõi Đăng kiểm, Kiểm định Ben, Bảo hiểm & GPLX theo Xe</h3>
                     <div class="form-actions">
+                        <select id="plFilterCar" onchange="renderPhapLyTables()" style="width:auto; margin:0; padding:8px 10px;">
+                            <option value="" data-i18n="allCarsPh">Tất cả xe</option>
+                        </select>
                         <select id="plFilterDocType" onchange="renderPhapLyTables()" style="width:auto; margin:0; padding:8px 10px;">
                             <option value="">Tất cả loại giấy tờ</option>
                             <option value="REG">Đăng kiểm</option>
@@ -2916,12 +2919,14 @@
             const bdPlate = document.getElementById("bdPlate");
             const bdFilterCar = document.getElementById("bdFilterCar");
             const plPlate = document.getElementById("plPlate");
+            const plFilterCar = document.getElementById("plFilterCar");
             const bdItem = document.getElementById("bdItem");
             const gplxDriver = document.getElementById("gplxDriver");
 
             const curBdPlate = bdPlate.value;
             const curBdFilter = bdFilterCar.value;
             const curPlPlate = plPlate.value;
+            const curPlFilter = plFilterCar ? plFilterCar.value : "";
             const curBdItem = bdItem.value;
             const curGplxDrv = gplxDriver.value;
 
@@ -2935,9 +2940,11 @@
             bdPlate.innerHTML = plateOpts;
             plPlate.innerHTML = plateOpts;
             bdFilterCar.innerHTML = filterOpts;
+            if (plFilterCar) plFilterCar.innerHTML = filterOpts;
             if (curBdPlate) bdPlate.value = curBdPlate;
             if (curBdFilter) bdFilterCar.value = curBdFilter;
             if (curPlPlate) plPlate.value = curPlPlate;
+            if (plFilterCar && curPlFilter) plFilterCar.value = curPlFilter;
 
             let itemOpts = `<option value="">${t("selectBdItem")}</option>`;
             for (let i = 0; i < items.length; i++) {
@@ -3159,6 +3166,8 @@
         }
 
         function clearPhapLyFilter() {
+            const plFilterCar = document.getElementById("plFilterCar");
+            if (plFilterCar) plFilterCar.value = "";
             document.getElementById("plFilterDocType").value = "";
             document.getElementById("plFilterStatus").value = "";
             clearTableQuickSearch("tblPlCar");
@@ -3168,11 +3177,14 @@
 
         function renderPhapLyTables(highlightPlate, highlightDriver) {
             if (!fleetData) return;
+            const plFilterCarEl = document.getElementById("plFilterCar");
+            const carFilterNorm = plFilterCarEl ? normPlateJs(plFilterCarEl.value) : "";
             const docFilter = document.getElementById("plFilterDocType").value;
             const stFilter = document.getElementById("plFilterStatus").value;
             const hlNorm = normPlateJs(highlightPlate);
 
             const carsList = (fleetData.legalCars || []).filter(c => {
+                if (carFilterNorm && (c.normPlate || normPlateJs(c.plate)) !== carFilterNorm) return false;
                 if (!docFilter && !stFilter) return true;
                 if (docFilter === "REG") return matchStatusFilter(c.regStatus, stFilter);
                 if (docFilter === "BEN") return c.hasBen && matchStatusFilter(c.benStatus, stFilter);
@@ -3247,6 +3259,8 @@
             activateTabByName("PhapLy");
             clearTableQuickSearch("tblPlCar");
             clearTableQuickSearch("tblPlDriver");
+            const plFilterCar = document.getElementById("plFilterCar");
+            if (plFilterCar) plFilterCar.value = "";
             document.getElementById("plFilterDocType").value = docType || "";
             document.getElementById("plFilterStatus").value = status || "ALERT";
             renderPhapLyTables();
@@ -3292,10 +3306,21 @@
         function jumpToPhapLyCar(plate) {
             activateTabByName("PhapLy");
             clearTableQuickSearch("tblPlCar");
+            clearTableQuickSearch("tblPlDriver");
             document.getElementById("plFilterDocType").value = "";
             document.getElementById("plFilterStatus").value = "";
+            const plFilterCar = document.getElementById("plFilterCar");
             const plSel = document.getElementById("plPlate");
             const targetNorm = normPlateJs(plate);
+            if (plFilterCar) {
+                plFilterCar.value = "";
+                for (let i = 0; i < plFilterCar.options.length; i++) {
+                    if (normPlateJs(plFilterCar.options[i].value) === targetNorm) {
+                        plFilterCar.selectedIndex = i;
+                        break;
+                    }
+                }
+            }
             for (let i = 0; i < plSel.options.length; i++) {
                 if (normPlateJs(plSel.options[i].value) === targetNorm) {
                     plSel.selectedIndex = i;
@@ -3310,13 +3335,20 @@
         function jumpToDriverGplx(driverNameStr) {
             if (!driverNameStr) return;
             activateTabByName("PhapLy");
-            clearTableQuickSearch("tblPlDriver");
+            clearTableQuickSearch("tblPlCar");
+            const plFilterCar = document.getElementById("plFilterCar");
+            if (plFilterCar) plFilterCar.value = "";
             document.getElementById("plFilterDocType").value = "";
             document.getElementById("plFilterStatus").value = "";
             document.getElementById("gplxDriver").value = driverNameStr;
             renderPhapLyTables("", driverNameStr);
-            const row = document.querySelector(`tr[data-gplx-driver="${driverNameStr}"]`);
-            if (row) row.scrollIntoView({ behavior: "smooth", block: "center" });
+            // Lọc trực tiếp Bảng 2 (GPLX) chỉ hiện đúng lái xe vừa bấm
+            const drvSearch = document.querySelector('.table-quick-search[data-for="tblPlDriver"]');
+            if (drvSearch) {
+                drvSearch.value = driverNameStr;
+                applyTableSettings("tblPlDriver");
+            }
+            document.getElementById("gplxSectionCard").scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         function jumpToFuelCar(plate) {
