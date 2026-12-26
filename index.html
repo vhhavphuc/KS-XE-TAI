@@ -753,28 +753,28 @@
             </div>
 
             <div class="kpi-grid-6">
-                <div class="stat stat-click stat-red" onclick="jumpToPhapLyType('REG')">
+                <div class="stat stat-click stat-red" onclick="jumpToPhapLyType('REG', 'ALERT')">
                     <h3 id="kpiRegSummary">0 / 0</h3>
                     <p data-i18n="kpiRegTitle">ĐĂNG KIỂM (QH / SH)</p>
                 </div>
-                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('BEN')">
+                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('BEN', 'ALERT')">
                     <h3 id="kpiBenSummary">0 / 0</h3>
                     <p data-i18n="kpiBenTitle">KIỂM ĐỊNH BEN (QH / SH)</p>
                 </div>
-                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('INS')">
+                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('INS', 'ALERT')">
                     <h3 id="kpiInsSummary">0 / 0</h3>
                     <p data-i18n="kpiInsTitle">BẢO HIỂM (QH / SH)</p>
                 </div>
-                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('GPLX')">
+                <div class="stat stat-click stat-amber" onclick="jumpToPhapLyType('GPLX', 'ALERT')">
                     <h3 id="kpiGplxSummary">0 / 0</h3>
                     <p data-i18n="kpiGplxTitle">GPLX LÁI XE (QH / SH)</p>
                 </div>
-                <div class="stat stat-click stat-red" onclick="jumpToBaoDuongFilter('', 'QUA HAN')">
+                <div class="stat stat-click stat-red" onclick="jumpToBaoDuongFilter('', 'ALERT')">
                     <h3 id="kpiBdSummary">0 / 0</h3>
                     <p data-i18n="kpiBdTitle">BẢO DƯỠNG (QH / SH)</p>
-                    <div class="kpi-sub"><span data-i18n="kpiBdOkShort">BT:</span> <span id="kpiBdOk">0</span></div>
+                    <div class="kpi-sub click-link" onclick="event.stopPropagation(); jumpToBaoDuongFilter('', 'BINH THUONG')"><span data-i18n="kpiBdOkShort">BT:</span> <span id="kpiBdOk">0</span></div>
                 </div>
-                <div class="stat stat-click stat-green" onclick="setOverviewPriorityFilter('')">
+                <div class="stat stat-click stat-green" onclick="setOverviewActiveFilter()">
                     <h3 id="kpiActiveTrucks">0</h3>
                     <p data-i18n="kpiActiveTrucks">XE ĐANG HOẠT ĐỘNG (Y)</p>
                 </div>
@@ -876,6 +876,7 @@
                         <label data-i18n="colStatus">Trạng thái</label>
                         <select id="bdFilterStatus" onchange="renderBaoDuongTables()">
                             <option value="" data-i18n="filterAll">Tất cả</option>
+                            <option value="ALERT">Quá hạn & Sắp đến hạn</option>
                             <option value="QUA HAN">Quá hạn / Đến hạn</option>
                             <option value="SAP DEN HAN">Sắp đến hạn</option>
                             <option value="BINH THUONG">Bình thường</option>
@@ -980,12 +981,21 @@
                 <div class="section-header">
                     <h3 data-i18n="plCarTableTitle">Bảng 1: Theo dõi Đăng kiểm, Kiểm định Ben, Bảo hiểm & GPLX theo Xe</h3>
                     <div class="form-actions">
+                        <select id="plFilterDocType" onchange="renderPhapLyTables()" style="width:auto; margin:0; padding:8px 10px;">
+                            <option value="">Tất cả loại giấy tờ</option>
+                            <option value="REG">Đăng kiểm</option>
+                            <option value="BEN">Kiểm định Ben</option>
+                            <option value="INS">Bảo hiểm</option>
+                            <option value="GPLX">GPLX Lái xe</option>
+                        </select>
                         <select id="plFilterStatus" onchange="renderPhapLyTables()" style="width:auto; margin:0; padding:8px 10px;">
                             <option value="" data-i18n="filterAll">Tất cả trạng thái</option>
+                            <option value="ALERT">Quá hạn & Sắp đến hạn</option>
                             <option value="QUA HAN">Quá hạn</option>
                             <option value="SAP DEN HAN">Sắp đến hạn</option>
                             <option value="CON HAN">Còn hạn</option>
                         </select>
+                        <button onclick="clearPhapLyFilter()" data-i18n="btnClearFilter">Bỏ lọc</button>
                         <button id="btnRefreshPl" class="btn-refresh" onclick="loadFleetOverview(true)" data-i18n="btnRefresh">Làm mới</button>
                     </div>
                 </div>
@@ -1521,6 +1531,7 @@
         let fleetData = null;
         let fleetLoaded = false;
         let overviewPriorityFilter = "";
+        let overviewOnlyActive = false;
         let isSubmittingBd = false;
         let isSubmittingPl = false;
         let isSubmittingGplx = false;
@@ -2948,22 +2959,48 @@
 
         function setOverviewPriorityFilter(prio) {
             overviewPriorityFilter = prio;
+            overviewOnlyActive = false;
             renderFleetOverview();
+        }
+
+        function setOverviewActiveFilter() {
+            overviewPriorityFilter = "";
+            overviewOnlyActive = true;
+            renderFleetOverview();
+        }
+
+        function clearTableQuickSearch(tblId) {
+            const inp = document.querySelector(`.table-quick-search[data-for="${tblId}"]`);
+            if (inp) inp.value = "";
         }
 
         function renderFleetOverview() {
             if (!fleetData) return;
             const k = fleetData.kpi || {};
-            document.getElementById("kpiRegSummary").innerHTML = `<span class="num-neg">${k.regOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.regSoon || 0}</span>`;
-            document.getElementById("kpiBenSummary").innerHTML = `<span class="num-neg">${k.benOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.benSoon || 0}</span>`;
-            document.getElementById("kpiInsSummary").innerHTML = `<span class="num-neg">${k.insOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.insSoon || 0}</span>`;
-            document.getElementById("kpiGplxSummary").innerHTML = `<span class="num-neg">${k.gplxOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.gplxSoon || 0}</span>`;
-            document.getElementById("kpiBdSummary").innerHTML = `<span class="num-neg">${k.bdOver || 0}</span> / <span style="color:#d97706;font-weight:400;">${k.bdSoon || 0}</span>`;
+            document.getElementById("kpiRegSummary").innerHTML =
+                `<span class="num-neg click-link" title="Lọc Đăng kiểm Quá hạn" onclick="event.stopPropagation(); jumpToPhapLyType('REG','QUA HAN')">${k.regOver || 0}</span> / ` +
+                `<span class="click-link" style="color:#d97706;font-weight:400;" title="Lọc Đăng kiểm Sắp hạn" onclick="event.stopPropagation(); jumpToPhapLyType('REG','SAP DEN HAN')">${k.regSoon || 0}</span>`;
+            document.getElementById("kpiBenSummary").innerHTML =
+                `<span class="num-neg click-link" title="Lọc KĐ Ben Quá hạn" onclick="event.stopPropagation(); jumpToPhapLyType('BEN','QUA HAN')">${k.benOver || 0}</span> / ` +
+                `<span class="click-link" style="color:#d97706;font-weight:400;" title="Lọc KĐ Ben Sắp hạn" onclick="event.stopPropagation(); jumpToPhapLyType('BEN','SAP DEN HAN')">${k.benSoon || 0}</span>`;
+            document.getElementById("kpiInsSummary").innerHTML =
+                `<span class="num-neg click-link" title="Lọc Bảo hiểm Quá hạn" onclick="event.stopPropagation(); jumpToPhapLyType('INS','QUA HAN')">${k.insOver || 0}</span> / ` +
+                `<span class="click-link" style="color:#d97706;font-weight:400;" title="Lọc Bảo hiểm Sắp hạn" onclick="event.stopPropagation(); jumpToPhapLyType('INS','SAP DEN HAN')">${k.insSoon || 0}</span>`;
+            document.getElementById("kpiGplxSummary").innerHTML =
+                `<span class="num-neg click-link" title="Lọc GPLX Quá hạn" onclick="event.stopPropagation(); jumpToPhapLyType('GPLX','QUA HAN')">${k.gplxOver || 0}</span> / ` +
+                `<span class="click-link" style="color:#d97706;font-weight:400;" title="Lọc GPLX Sắp hạn" onclick="event.stopPropagation(); jumpToPhapLyType('GPLX','SAP DEN HAN')">${k.gplxSoon || 0}</span>`;
+            document.getElementById("kpiBdSummary").innerHTML =
+                `<span class="num-neg click-link" title="Lọc Bảo dưỡng Quá hạn" onclick="event.stopPropagation(); jumpToBaoDuongFilter('','QUA HAN')">${k.bdOver || 0}</span> / ` +
+                `<span class="click-link" style="color:#d97706;font-weight:400;" title="Lọc Bảo dưỡng Sắp hạn" onclick="event.stopPropagation(); jumpToBaoDuongFilter('','SAP DEN HAN')">${k.bdSoon || 0}</span>`;
             document.getElementById("kpiBdOk").textContent = k.bdOk || 0;
             document.getElementById("kpiActiveTrucks").textContent = `${k.activeTrucks || 0}/${k.totalTrucks || 0}`;
 
             const tbody = document.getElementById("overviewTableBody");
-            const list = (fleetData.trucks || []).filter(tr => !overviewPriorityFilter || tr.priority === overviewPriorityFilter);
+            const list = (fleetData.trucks || []).filter(tr => {
+                if (overviewOnlyActive && String(tr.statusXe || "").toUpperCase() !== "DANG HOAT DONG") return false;
+                if (overviewPriorityFilter && tr.priority !== overviewPriorityFilter) return false;
+                return true;
+            });
 
             if (list.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="10" style="color:#888; padding:20px;">Không có xe nào khớp bộ lọc.</td></tr>`;
@@ -3038,6 +3075,7 @@
             const filtered = allMaint.filter(m => {
                 if (carFilterNorm && (m.normPlate || normPlateJs(m.plate)) !== carFilterNorm) return false;
                 if (stFilter) {
+                    if (stFilter === "ALERT") return m.status.indexOf("QUA HAN") !== -1 || m.status === "SAP DEN HAN";
                     if (stFilter === "QUA HAN") return m.status.indexOf("QUA HAN") !== -1;
                     return m.status === stFilter;
                 }
@@ -3114,13 +3152,37 @@
             document.getElementById("baoDuongForm").scrollIntoView({ behavior: "smooth", block: "center" });
         }
 
+        function matchStatusFilter(val, stFilter) {
+            if (!stFilter) return true;
+            if (stFilter === "ALERT") return val === "QUA HAN" || val === "SAP DEN HAN";
+            return val === stFilter;
+        }
+
+        function clearPhapLyFilter() {
+            document.getElementById("plFilterDocType").value = "";
+            document.getElementById("plFilterStatus").value = "";
+            clearTableQuickSearch("tblPlCar");
+            clearTableQuickSearch("tblPlDriver");
+            renderPhapLyTables();
+        }
+
         function renderPhapLyTables(highlightPlate, highlightDriver) {
             if (!fleetData) return;
+            const docFilter = document.getElementById("plFilterDocType").value;
             const stFilter = document.getElementById("plFilterStatus").value;
             const hlNorm = normPlateJs(highlightPlate);
+
             const carsList = (fleetData.legalCars || []).filter(c => {
-                if (!stFilter) return true;
-                return c.overallStatus === stFilter || c.regStatus === stFilter || c.benStatus === stFilter || c.insStatus === stFilter || c.gplxStatus === stFilter;
+                if (!docFilter && !stFilter) return true;
+                if (docFilter === "REG") return matchStatusFilter(c.regStatus, stFilter);
+                if (docFilter === "BEN") return c.hasBen && matchStatusFilter(c.benStatus, stFilter);
+                if (docFilter === "INS") return matchStatusFilter(c.insStatus, stFilter);
+                if (docFilter === "GPLX") return matchStatusFilter(c.gplxStatus, stFilter);
+                return matchStatusFilter(c.overallStatus, stFilter) ||
+                    matchStatusFilter(c.regStatus, stFilter) ||
+                    matchStatusFilter(c.benStatus, stFilter) ||
+                    matchStatusFilter(c.insStatus, stFilter) ||
+                    matchStatusFilter(c.gplxStatus, stFilter);
             });
 
             const cBody = document.getElementById("plCarBody");
@@ -3151,7 +3213,10 @@
             }
             applyTableSettings("tblPlCar");
 
-            const drvList = (fleetData.legalDrivers || []).filter(d => !stFilter || d.status === stFilter);
+            const drvList = (fleetData.legalDrivers || []).filter(d => {
+                if (docFilter && docFilter !== "GPLX") return true;
+                return matchStatusFilter(d.status, stFilter);
+            });
             const dBody = document.getElementById("plDriverBody");
             if (drvList.length === 0) {
                 dBody.innerHTML = `<tr><td colspan="9" style="color:#888; padding:20px;">Không có lái xe khớp bộ lọc.</td></tr>`;
@@ -3178,9 +3243,12 @@
             applyTableSettings("tblPlDriver");
         }
 
-        function jumpToPhapLyType(docType) {
+        function jumpToPhapLyType(docType, status) {
             activateTabByName("PhapLy");
-            document.getElementById("plFilterStatus").value = "";
+            clearTableQuickSearch("tblPlCar");
+            clearTableQuickSearch("tblPlDriver");
+            document.getElementById("plFilterDocType").value = docType || "";
+            document.getElementById("plFilterStatus").value = status || "ALERT";
             renderPhapLyTables();
             if (docType === "GPLX") {
                 document.getElementById("gplxSectionCard").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3192,6 +3260,8 @@
         // ===== CÁC HÀM CLICK-TO-JUMP (NHẢY NHANH TỪ TỔNG QUAN SANG CHI TIẾT) =====
         function jumpToBaoDuongFilter(plate, status) {
             activateTabByName("BaoDuong");
+            clearTableQuickSearch("tblBdTrack");
+            clearTableQuickSearch("tblBdHistory");
             const sel = document.getElementById("bdFilterCar");
             if (!plate) {
                 sel.value = "";
@@ -3212,12 +3282,17 @@
 
         function jumpToPhapLyFilter(status) {
             activateTabByName("PhapLy");
+            clearTableQuickSearch("tblPlCar");
+            clearTableQuickSearch("tblPlDriver");
+            document.getElementById("plFilterDocType").value = "";
             document.getElementById("plFilterStatus").value = status || "";
             renderPhapLyTables();
         }
 
         function jumpToPhapLyCar(plate) {
             activateTabByName("PhapLy");
+            clearTableQuickSearch("tblPlCar");
+            document.getElementById("plFilterDocType").value = "";
             document.getElementById("plFilterStatus").value = "";
             const plSel = document.getElementById("plPlate");
             const targetNorm = normPlateJs(plate);
@@ -3235,6 +3310,8 @@
         function jumpToDriverGplx(driverNameStr) {
             if (!driverNameStr) return;
             activateTabByName("PhapLy");
+            clearTableQuickSearch("tblPlDriver");
+            document.getElementById("plFilterDocType").value = "";
             document.getElementById("plFilterStatus").value = "";
             document.getElementById("gplxDriver").value = driverNameStr;
             renderPhapLyTables("", driverNameStr);
@@ -3243,8 +3320,8 @@
         }
 
         function jumpToFuelCar(plate) {
-            // Chuyển biển số có dấu chấm (88LD-000.31) về dạng khớp với tab Đăng ký dầu nếu có
-            const norm = plate.toUpperCase().replace(/[^A-Z0-9]/g, "");
+            clearTableQuickSearch("tblRecords");
+            const norm = normPlateJs(plate);
             let matched = plate;
             for (let i = 0; i < cars.length; i++) {
                 const p = String(cars[i].plateNumber || "").trim();
