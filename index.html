@@ -159,6 +159,68 @@
             margin: 0;
             padding: 0;
         }
+        /* Multi-select Hạng mục chuẩn */
+        .multi-select-wrap { position: relative; width: 100%; }
+        .multi-select-trigger {
+            width: 100%;
+            background: white;
+            color: #333;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 10px 30px 10px 10px;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            position: relative;
+        }
+        .multi-select-trigger:hover { background: #f8fafc; border-color: #94a3b8; }
+        .multi-select-trigger::after {
+            content: "▾";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #555;
+        }
+        .multi-select-menu {
+            display: none;
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 103%;
+            z-index: 60;
+            background: white;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+            padding: 8px 10px;
+            max-height: 280px;
+            overflow-y: auto;
+            min-width: 280px;
+        }
+        .multi-select-menu.open { display: block; }
+        .multi-select-menu label {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-weight: 400;
+            font-size: 14px;
+            padding: 4px 2px;
+            margin: 0;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        .multi-select-menu label:hover { background: #eef4ff; }
+        .multi-select-menu input[type="checkbox"] {
+            width: auto;
+            margin: 3px 0 0;
+            padding: 0;
+            flex-shrink: 0;
+        }
         .th-resizer {
             position: absolute;
             right: 0;
@@ -825,10 +887,11 @@
                             </select>
                         </div>
                         <div class="form-field">
-                            <label data-i18n="bdItemLabel">Hạng mục chuẩn</label>
-                            <select id="bdItem" required>
-                                <option value="" data-i18n="selectBdItem">Chọn hạng mục bảo dưỡng</option>
-                            </select>
+                            <label data-i18n="bdItemLabel">Hạng mục chuẩn (chọn 1 hoặc nhiều)</label>
+                            <div class="multi-select-wrap" id="bdItemMultiWrap">
+                                <button type="button" class="multi-select-trigger" id="bdItemTrigger" onclick="toggleBdItemMenu(event)">Chọn hạng mục bảo dưỡng</button>
+                                <div class="multi-select-menu" id="bdItemMenu"></div>
+                            </div>
                         </div>
                         <div class="form-field">
                             <label data-i18n="bdWorkTypeLabel">Loại công việc</label>
@@ -958,16 +1021,20 @@
                 <div class="card">
                     <h3 data-i18n="plFormTitle">2. Gia hạn Đăng kiểm / Kiểm định Ben / Bảo hiểm</h3>
                     <form id="phapLyForm">
-                        <label data-i18n="plateLabel">Biển số xe</label>
-                        <select id="plPlate" required>
-                            <option value="" data-i18n="selectPlate">Chọn biển số xe</option>
-                        </select>
                         <label data-i18n="plDocTypeLabel">Loại giấy tờ</label>
-                        <select id="plDocType" required>
+                        <select id="plDocType" onchange="onPlDocTypeChange()" required>
                             <option value="REG">Đăng kiểm</option>
                             <option value="BEN">Kiểm định Ben</option>
                             <option value="INS">Bảo hiểm</option>
                         </select>
+                        <label id="plPlateLabel" data-i18n="plateLabel">Biển số xe</label>
+                        <select id="plPlate">
+                            <option value="" data-i18n="selectPlate">Chọn biển số xe</option>
+                        </select>
+                        <div class="multi-select-wrap" id="plPlateMultiWrap" style="display:none; margin-bottom:10px;">
+                            <button type="button" class="multi-select-trigger" id="plPlateTrigger" onclick="togglePlPlateMenu(event)">Chọn 1 hoặc nhiều xe</button>
+                            <div class="multi-select-menu" id="plPlateMenu"></div>
+                        </div>
                         <label data-i18n="plNewExpLabel">Ngày hết hạn MỚI</label>
                         <input id="plNewExp" type="date" required>
                         <button type="submit" id="btnSubmitPl" data-i18n="btnSavePl">Cập nhật hạn giấy tờ</button>
@@ -981,8 +1048,10 @@
                         <select id="gplxDriver" required>
                             <option value="" data-i18n="selectDriverName">Chọn tên lái xe</option>
                         </select>
-                        <label data-i18n="gplxClassUpgradeLabel">Hạng GPLX (đổi nếu lên hạng)</label>
-                        <input id="gplxClassInput" data-i18n-placeholder="gplxClassUpgradePh" placeholder="Để trống nếu không đổi (VD: C, D, E, FC...)">
+                        <label data-i18n="gplxClassUpgradeLabel">Hạng GPLX (chọn nếu đổi/lên hạng)</label>
+                        <select id="gplxClassInput">
+                            <option value="" data-i18n="keepCurrentClass">-- Giữ nguyên hạng hiện tại --</option>
+                        </select>
                         <label data-i18n="gplxNewExpLabel">Hạn GPLX MỚI</label>
                         <input id="gplxNewExp" type="date" required>
                         <button type="submit" id="btnSubmitGplx" data-i18n="btnSaveGplx">Cập nhật hạn GPLX</button>
@@ -1098,6 +1167,10 @@
                             <label data-i18n="cfgMaxFuel">Số lần lãnh dầu tối đa / xe / ngày</label>
                             <input id="cfgMaxFuel" type="number" min="1" value="3" required>
                         </div>
+                        <div class="form-field" style="grid-column: 1 / -1;">
+                            <label data-i18n="cfgGplxClasses">Danh sách hạng GPLX khai báo (phân cách bằng dấu ;)</label>
+                            <input id="cfgGplxClasses" type="text" value="B2; C; C1; D; E; FC; FD; FE; A,C; A1, C; A, D; A1, E">
+                        </div>
                     </div>
                     <div class="form-actions" style="margin-top:8px;">
                         <input id="cfgGeneralPass" type="password" data-i18n-placeholder="cfgPassPh" placeholder="Mật khẩu xác nhận" autocomplete="off" style="width:200px; margin:0; padding:8px 10px;" required>
@@ -1141,7 +1214,7 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbwPVFzvTqwfpkMbgoQCDbzYIGXpIORVJspCM4EBtDpuUsdAX2Lo6h76ZA2ZmlROmnoruw/exec",
+            API: "https://script.google.com/macros/s/AKfycbwZNKpH0FsS1_1s_0uzv0cbrXGzQ8L_9RZF9zhuuRUhJLHvdZUCLm3asUOlbgYLnpsnWg/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
             CARS_STORAGE_KEY: "fuel_cars_cache_v1",
@@ -1226,8 +1299,10 @@
                 colNienHan: "Niên hạn",
                 bdFormTitle: "1. Ghi nhận Sửa chữa / Bảo dưỡng / Thay thế",
                 bdDateLabel: "Ngày thực hiện",
-                bdItemLabel: "Hạng mục chuẩn",
+                bdItemLabel: "Hạng mục chuẩn (chọn 1 hoặc nhiều)",
                 selectBdItem: "Chọn hạng mục bảo dưỡng",
+                selectedItemsCount: "Đã chọn {n} hạng mục",
+                clearAllSelected: "Bỏ chọn tất cả",
                 bdWorkTypeLabel: "Loại công việc",
                 bdKmLabel: "Số Km lúc thực hiện",
                 bdKmPh: "Nhập số Km",
@@ -1254,8 +1329,12 @@
                 btnSavePl: "Cập nhật hạn giấy tờ",
                 gplxFormTitle: "3. Gia hạn Giấy phép lái xe (GPLX)",
                 selectDriverName: "Chọn tên lái xe",
-                gplxClassUpgradeLabel: "Hạng GPLX (đổi nếu lên hạng)",
-                gplxClassUpgradePh: "Để trống nếu không đổi (VD: C, D, E, FC...)",
+                gplxClassUpgradeLabel: "Hạng GPLX (chọn nếu đổi/lên hạng)",
+                keepCurrentClass: "-- Giữ nguyên hạng hiện tại --",
+                selectMultiCars: "Chọn 1 hoặc nhiều xe",
+                selectedCarsCount: "Đã chọn {n} xe",
+                selectAllCarsBtn: "Chọn tất cả xe",
+                cfgGplxClasses: "Danh sách hạng GPLX khai báo (phân cách bằng dấu ;)",
                 gplxNewExpLabel: "Hạn GPLX MỚI",
                 btnSaveGplx: "Cập nhật hạn GPLX",
                 plCarTableTitle: "Bảng 1: Theo dõi Đăng kiểm, Kiểm định Ben, Bảo hiểm & GPLX theo Xe",
@@ -1423,8 +1502,10 @@
                 colNienHan: "使用年限",
                 bdFormTitle: "1. 登記維修／定期保養／更換",
                 bdDateLabel: "執行日期",
-                bdItemLabel: "標準保養項目",
+                bdItemLabel: "標準保養項目（可單選或多選）",
                 selectBdItem: "選擇保養項目",
+                selectedItemsCount: "已選擇 {n} 個項目",
+                clearAllSelected: "清除全部選取",
                 bdWorkTypeLabel: "作業類型",
                 bdKmLabel: "執行里程 (Km)",
                 bdKmPh: "輸入里程數",
@@ -1451,8 +1532,12 @@
                 btnSavePl: "更新證照期限",
                 gplxFormTitle: "3. 更新司機駕照 (GPLX) 期限",
                 selectDriverName: "選擇司機姓名",
-                gplxClassUpgradeLabel: "駕照等級（若升級可修改）",
-                gplxClassUpgradePh: "未變更可留空（例：C, D, E, FC...）",
+                gplxClassUpgradeLabel: "駕照等級（若升級請選擇）",
+                keepCurrentClass: "-- 維持目前等級 --",
+                selectMultiCars: "選擇 1 台或多台車輛",
+                selectedCarsCount: "已選擇 {n} 台車",
+                selectAllCarsBtn: "全選車輛",
+                cfgGplxClasses: "駕照等級清單（以分號 ; 分隔）",
                 gplxNewExpLabel: "新駕照到期日",
                 btnSaveGplx: "更新駕照期限",
                 plCarTableTitle: "表 1：車輛登檢、尾門檢驗、保險與駕照追蹤表",
@@ -1615,6 +1700,7 @@
                 renderFleetOverview();
                 renderBaoDuongTables();
                 renderPhapLyTables();
+                updateBdItemTriggerLabel();
             }
             refreshTableToolbarsI18n();
 
@@ -2366,7 +2452,7 @@
                     alert("✅ " + data.message);
                     document.getElementById("bdDate").value = formatDateLocal(new Date());
                     document.getElementById("bdPlate").value = "";
-                    document.getElementById("bdItem").value = "";
+                    clearBdItemSelection();
                     document.getElementById("bdWorkType").value = "Thay thế định kỳ";
                     document.getElementById("bdKm").value = "";
                     document.getElementById("bdCost").value = "";
@@ -2385,7 +2471,9 @@
                 if (data && data.status === "success") {
                     alert("✅ " + data.message);
                     document.getElementById("plPlate").value = "";
+                    clearPlPlateSelection();
                     document.getElementById("plDocType").value = "REG";
+                    onPlDocTypeChange();
                     document.getElementById("plNewExp").value = "";
                     loadFleetOverview(true);
                 } else {
@@ -3082,7 +3170,6 @@
             const histFilterItem = document.getElementById("histFilterItem");
             const plPlate = document.getElementById("plPlate");
             const plFilterCar = document.getElementById("plFilterCar");
-            const bdItem = document.getElementById("bdItem");
             const gplxDriver = document.getElementById("gplxDriver");
 
             const curBdPlate = bdPlate.value;
@@ -3091,7 +3178,6 @@
             const curHistItem = histFilterItem ? histFilterItem.value : "";
             const curPlPlate = plPlate.value;
             const curPlFilter = plFilterCar ? plFilterCar.value : "";
-            const curBdItem = bdItem.value;
             const curGplxDrv = gplxDriver.value;
 
             let plateOpts = `<option value="">${t("selectPlate")}</option>`;
@@ -3112,17 +3198,15 @@
             if (curPlPlate) plPlate.value = curPlPlate;
             if (plFilterCar && curPlFilter) plFilterCar.value = curPlFilter;
 
-            let itemOpts = `<option value="">${t("selectBdItem")}</option>`;
+            renderBdItemMultiMenu(items);
+            renderPlPlateMultiMenu(trucks);
+            populateGplxClassSelect();
+
             let histItemOpts = `<option value="">${t("filterAll")}</option>`;
             for (let i = 0; i < items.length; i++) {
-                const it = items[i];
-                const cycTxt = it.cycleKm > 0 ? ` (${formatNumber(it.cycleKm)} km)` : "";
-                itemOpts += `<option value="${it.item}" data-group="${it.group}">${it.item}${cycTxt}</option>`;
-                histItemOpts += `<option value="${it.item}">${it.item}</option>`;
+                histItemOpts += `<option value="${items[i].item}">${items[i].item}</option>`;
             }
-            bdItem.innerHTML = itemOpts;
             if (histFilterItem) histFilterItem.innerHTML = histItemOpts;
-            if (curBdItem) bdItem.value = curBdItem;
             if (histFilterItem && curHistItem) histFilterItem.value = curHistItem;
 
             let drvOpts = `<option value="">${t("selectDriverName")}</option>`;
@@ -3405,6 +3489,83 @@
             applyTableSettings("tblBdHistory");
         }
 
+        // ===== MULTI-SELECT HẠNG MỤC BẢO DƯỠNG =====
+        function toggleBdItemMenu(e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById("bdItemMenu");
+            menu.classList.toggle("open");
+        }
+
+        function renderBdItemMultiMenu(items) {
+            const menu = document.getElementById("bdItemMenu");
+            const prevSelected = new Set(getSelectedBdItems().map(x => x.item));
+            menu.innerHTML = "";
+
+            for (let i = 0; i < items.length; i++) {
+                const it = items[i];
+                const lbl = document.createElement("label");
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.className = "bd-item-cb";
+                cb.value = it.item;
+                cb.setAttribute("data-group", it.group || "");
+                cb.checked = prevSelected.has(it.item);
+                cb.addEventListener("change", updateBdItemTriggerLabel);
+
+                const cycTxt = it.cycleKm > 0 ? ` (${formatNumber(it.cycleKm)} km)` : "";
+                const span = document.createElement("span");
+                span.textContent = it.item + cycTxt;
+
+                lbl.appendChild(cb);
+                lbl.appendChild(span);
+                menu.appendChild(lbl);
+            }
+
+            const clearBtn = document.createElement("button");
+            clearBtn.type = "button";
+            clearBtn.style.cssText = "width:100%; margin-top:6px; padding:6px; font-size:12px; background:#64748b;";
+            clearBtn.textContent = t("clearAllSelected");
+            clearBtn.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                clearBdItemSelection();
+            });
+            menu.appendChild(clearBtn);
+            updateBdItemTriggerLabel();
+        }
+
+        function getSelectedBdItems() {
+            const cbs = document.querySelectorAll("#bdItemMenu .bd-item-cb:checked");
+            const list = [];
+            for (let i = 0; i < cbs.length; i++) {
+                list.push({
+                    item: cbs[i].value,
+                    group: cbs[i].getAttribute("data-group") || ""
+                });
+            }
+            return list;
+        }
+
+        function clearBdItemSelection() {
+            document.querySelectorAll("#bdItemMenu .bd-item-cb").forEach(cb => { cb.checked = false; });
+            updateBdItemTriggerLabel();
+        }
+
+        function updateBdItemTriggerLabel() {
+            const trigger = document.getElementById("bdItemTrigger");
+            if (!trigger) return;
+            const sel = getSelectedBdItems();
+            if (sel.length === 0) {
+                trigger.textContent = t("selectBdItem");
+                trigger.title = "";
+            } else if (sel.length === 1) {
+                trigger.textContent = sel[0].item;
+                trigger.title = sel[0].item;
+            } else {
+                trigger.textContent = t("selectedItemsCount", { n: sel.length });
+                trigger.title = sel.map(x => x.item).join("\n");
+            }
+        }
+
         function prefillBaoDuongForm(plate, item, curKm) {
             const sel = document.getElementById("bdPlate");
             const targetNorm = normPlateJs(plate);
@@ -3414,7 +3575,11 @@
                     break;
                 }
             }
-            document.getElementById("bdItem").value = item;
+            // Chọn sẵn hạng mục vừa click (người dùng có thể mở menu tích thêm hạng mục khác)
+            document.querySelectorAll("#bdItemMenu .bd-item-cb").forEach(cb => {
+                cb.checked = (cb.value === item);
+            });
+            updateBdItemTriggerLabel();
             if (curKm > 0) document.getElementById("bdKm").value = curKm;
             document.getElementById("baoDuongForm").scrollIntoView({ behavior: "smooth", block: "center" });
         }
@@ -3657,13 +3822,18 @@
         document.getElementById("baoDuongForm").addEventListener("submit", function (e) {
             e.preventDefault();
             if (isSubmittingBd) return;
-            const itemSel = document.getElementById("bdItem");
-            const opt = itemSel.options[itemSel.selectedIndex];
+            const selectedItems = getSelectedBdItems();
+            if (selectedItems.length === 0) {
+                alert("Vui lòng chọn ít nhất 1 hạng mục bảo dưỡng!");
+                toggleBdItemMenu();
+                return;
+            }
             const payload = {
                 date: document.getElementById("bdDate").value,
                 plate: document.getElementById("bdPlate").value.trim(),
-                group: opt ? (opt.getAttribute("data-group") || "") : "",
-                item: itemSel.value.trim(),
+                items: selectedItems,
+                group: selectedItems[0].group,
+                item: selectedItems[0].item,
                 workType: document.getElementById("bdWorkType").value,
                 km: document.getElementById("bdKm").value,
                 cost: document.getElementById("bdCost").value,
@@ -3675,13 +3845,156 @@
             jsonp(CONFIG.API + "?action=addBaoDuong&data=" + encodeURIComponent(JSON.stringify(payload)), "addBaoDuong");
         });
 
+        // ===== MULTI-SELECT XE CHO BẢO HIỂM / KIỂM ĐỊNH BEN & DANH SÁCH HẠNG GPLX =====
+        function isPlMultiMode() {
+            const dt = document.getElementById("plDocType").value;
+            return dt === "INS" || dt === "BEN";
+        }
+
+        function onPlDocTypeChange() {
+            const multi = isPlMultiMode();
+            document.getElementById("plPlate").style.display = multi ? "none" : "";
+            document.getElementById("plPlateMultiWrap").style.display = multi ? "block" : "none";
+            updatePlPlateTriggerLabel();
+        }
+
+        function togglePlPlateMenu(e) {
+            if (e) e.stopPropagation();
+            document.getElementById("plPlateMenu").classList.toggle("open");
+        }
+
+        function renderPlPlateMultiMenu(trucks) {
+            const menu = document.getElementById("plPlateMenu");
+            if (!menu) return;
+            const prevSelected = new Set(getSelectedPlPlates());
+            menu.innerHTML = "";
+
+            for (let i = 0; i < trucks.length; i++) {
+                const tr = trucks[i];
+                const lbl = document.createElement("label");
+                const cb = document.createElement("input");
+                cb.type = "checkbox";
+                cb.className = "pl-plate-cb";
+                cb.value = tr.plate;
+                cb.checked = prevSelected.has(tr.plate);
+                cb.addEventListener("change", updatePlPlateTriggerLabel);
+
+                const span = document.createElement("span");
+                span.textContent = tr.plate + (tr.driver ? (" - " + tr.driver) : "");
+                lbl.appendChild(cb);
+                lbl.appendChild(span);
+                menu.appendChild(lbl);
+            }
+
+            const btnRow = document.createElement("div");
+            btnRow.style.cssText = "display:flex; gap:6px; margin-top:6px;";
+
+            const selAllBtn = document.createElement("button");
+            selAllBtn.type = "button";
+            selAllBtn.style.cssText = "flex:1; padding:6px; font-size:12px; background:#2a5298; margin:0;";
+            selAllBtn.textContent = t("selectAllCarsBtn");
+            selAllBtn.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                document.querySelectorAll("#plPlateMenu .pl-plate-cb").forEach(cb => { cb.checked = true; });
+                updatePlPlateTriggerLabel();
+            });
+
+            const clrBtn = document.createElement("button");
+            clrBtn.type = "button";
+            clrBtn.style.cssText = "flex:1; padding:6px; font-size:12px; background:#64748b; margin:0;";
+            clrBtn.textContent = t("clearAllSelected");
+            clrBtn.addEventListener("click", function (ev) {
+                ev.stopPropagation();
+                clearPlPlateSelection();
+            });
+
+            btnRow.appendChild(selAllBtn);
+            btnRow.appendChild(clrBtn);
+            menu.appendChild(btnRow);
+            updatePlPlateTriggerLabel();
+        }
+
+        function getSelectedPlPlates() {
+            const cbs = document.querySelectorAll("#plPlateMenu .pl-plate-cb:checked");
+            const list = [];
+            for (let i = 0; i < cbs.length; i++) list.push(cbs[i].value);
+            return list;
+        }
+
+        function clearPlPlateSelection() {
+            document.querySelectorAll("#plPlateMenu .pl-plate-cb").forEach(cb => { cb.checked = false; });
+            updatePlPlateTriggerLabel();
+        }
+
+        function updatePlPlateTriggerLabel() {
+            const trigger = document.getElementById("plPlateTrigger");
+            if (!trigger) return;
+            const sel = getSelectedPlPlates();
+            if (sel.length === 0) {
+                trigger.textContent = t("selectMultiCars");
+                trigger.title = "";
+            } else if (sel.length === 1) {
+                trigger.textContent = sel[0];
+                trigger.title = sel[0];
+            } else {
+                trigger.textContent = t("selectedCarsCount", { n: sel.length });
+                trigger.title = sel.join(", ");
+            }
+        }
+
+        function populateGplxClassSelect() {
+            const sel = document.getElementById("gplxClassInput");
+            if (!sel) return;
+            const curVal = sel.value;
+            const th = (fleetData && fleetData.thresholds) || {};
+            const rawCfg = th.gplxClasses || "B2; C; C1; D; E; FC; FD; FE; A,C; A1, C; A, D; A1, E";
+            const classSet = new Set();
+            rawCfg.split(";").forEach(s => {
+                const v = s.trim();
+                if (v) classSet.add(v);
+            });
+            // Gộp thêm các hạng đang có trong dữ liệu thực tế để không bao giờ bị thiếu
+            if (fleetData && Array.isArray(fleetData.legalDrivers)) {
+                fleetData.legalDrivers.forEach(d => {
+                    const v = String(d.gplxClass || "").trim();
+                    if (v) classSet.add(v);
+                });
+            }
+            let html = `<option value="">${t("keepCurrentClass")}</option>`;
+            classSet.forEach(v => {
+                html += `<option value="${v}">${v}</option>`;
+            });
+            sel.innerHTML = html;
+            if (curVal) sel.value = curVal;
+        }
+
         document.getElementById("phapLyForm").addEventListener("submit", function (e) {
             e.preventDefault();
             if (isSubmittingPl) return;
+            const docType = document.getElementById("plDocType").value;
+            const newExp = document.getElementById("plNewExp").value;
+            let plates = [];
+            if (isPlMultiMode()) {
+                plates = getSelectedPlPlates();
+                if (plates.length === 0) {
+                    alert("Vui lòng chọn ít nhất 1 biển số xe!");
+                    togglePlPlateMenu();
+                    return;
+                }
+            } else {
+                const single = document.getElementById("plPlate").value.trim();
+                if (!single) {
+                    alert("Vui lòng chọn biển số xe!");
+                    document.getElementById("plPlate").focus();
+                    return;
+                }
+                plates = [single];
+            }
             const payload = {
-                plate: document.getElementById("plPlate").value.trim(),
-                docType: document.getElementById("plDocType").value,
-                newExp: document.getElementById("plNewExp").value
+                plate: plates[0],
+                plates: plates,
+                docType: docType,
+                newExp: newExp
             };
             isSubmittingPl = true;
             setBtnLoading(document.getElementById("btnSubmitPl"), true, "Đang lưu...", t("btnSavePl"));
@@ -3781,6 +4094,7 @@
             document.getElementById("cfgWarnGplx").value = th.warnGplxDays != null ? th.warnGplxDays : 30;
             document.getElementById("cfgWarnNienHan").value = th.warnNienHanDays != null ? th.warnNienHanDays : 365;
             document.getElementById("cfgMaxFuel").value = th.maxFuelPerDay != null ? th.maxFuelPerDay : 3;
+            document.getElementById("cfgGplxClasses").value = th.gplxClasses || "B2; C; C1; D; E; FC; FD; FE; A,C; A1, C; A, D; A1, E";
 
             const items = fleetData.standardItems || [];
             const tbody = document.getElementById("cfgMaintBody");
@@ -3820,6 +4134,7 @@
                 warnGplxDays: Number(document.getElementById("cfgWarnGplx").value),
                 warnNienHanDays: Number(document.getElementById("cfgWarnNienHan").value),
                 maxFuelPerDay: Number(document.getElementById("cfgMaxFuel").value),
+                gplxClasses: document.getElementById("cfgGplxClasses").value.trim(),
                 pass: passVal
             };
             isSubmittingCfgGen = true;
@@ -4114,6 +4429,14 @@
         document.addEventListener("click", function (e) {
             if (!e.target.closest(".col-picker-wrap")) {
                 document.querySelectorAll(".col-picker-menu.open").forEach(m => m.classList.remove("open"));
+            }
+            if (!e.target.closest("#bdItemMultiWrap")) {
+                const bdMenu = document.getElementById("bdItemMenu");
+                if (bdMenu) bdMenu.classList.remove("open");
+            }
+            if (!e.target.closest("#plPlateMultiWrap")) {
+                const plMenu = document.getElementById("plPlateMenu");
+                if (plMenu) plMenu.classList.remove("open");
             }
         });
 
