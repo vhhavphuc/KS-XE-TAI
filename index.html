@@ -863,18 +863,11 @@
             <div class="card">
                 <div class="section-header">
                     <h3 data-i18n="bdTrackTitle">Bảng theo dõi bảo dưỡng định kỳ theo Km</h3>
-                    <button id="btnRefreshBd" class="btn-refresh" onclick="loadFleetOverview(true)" data-i18n="btnRefresh">Làm mới</button>
-                </div>
-                <div class="form-grid-3">
-                    <div class="form-field">
-                        <label data-i18n="plateLabel">Biển số xe</label>
-                        <select id="bdFilterCar" onchange="renderBaoDuongTables()">
+                    <div class="form-actions">
+                        <select id="bdFilterCar" onchange="renderBaoDuongTables()" style="width:auto; margin:0; padding:7px 9px;">
                             <option value="" data-i18n="allCarsPh">Tất cả xe</option>
                         </select>
-                    </div>
-                    <div class="form-field">
-                        <label data-i18n="colStatus">Trạng thái</label>
-                        <select id="bdFilterStatus" onchange="renderBaoDuongTables()">
+                        <select id="bdFilterStatus" onchange="renderBaoDuongTables()" style="width:auto; margin:0; padding:7px 9px;">
                             <option value="" data-i18n="filterAll">Tất cả</option>
                             <option value="ALERT">Quá hạn & Sắp đến hạn</option>
                             <option value="QUA HAN">Quá hạn / Đến hạn</option>
@@ -882,11 +875,8 @@
                             <option value="BINH THUONG">Bình thường</option>
                             <option value="Chua co du lieu">Chưa có dữ liệu</option>
                         </select>
-                    </div>
-                    <div class="form-field">
-                        <div class="form-actions">
-                            <button onclick="clearBaoDuongFilter()" data-i18n="btnClearFilter">Bỏ lọc</button>
-                        </div>
+                        <button onclick="clearBaoDuongFilter()" data-i18n="btnClearFilter">Bỏ lọc</button>
+                        <button id="btnRefreshBd" class="btn-refresh" onclick="loadFleetOverview(true)" data-i18n="btnRefresh">Làm mới</button>
                     </div>
                 </div>
                 <div class="legend-note" data-i18n="abbrLegendBd">Ghi chú: QH = Quá hạn | SH = Sắp hạn | BT = Bình thường | Km còn lại / Chênh lệch: số âm màu đỏ (quá hạn), số dương màu xanh (trước hạn).</div>
@@ -915,41 +905,24 @@
             </div>
 
             <div class="card">
-                <h3 data-i18n="bdHistoryTitle">Lịch sử bảo dưỡng & sửa chữa gần đây</h3>
-                <div class="form-grid-3">
-                    <div class="form-field">
-                        <label data-i18n="startDateLabel">Ngày bắt đầu</label>
-                        <input type="date" id="histStartDate" onchange="renderHistoryTable()">
-                    </div>
-                    <div class="form-field">
-                        <label data-i18n="endDateLabel">Ngày kết thúc</label>
-                        <input type="date" id="histEndDate" onchange="renderHistoryTable()">
-                    </div>
-                    <div class="form-field">
-                        <label data-i18n="plateLabel">Biển số xe</label>
-                        <select id="histFilterCar" onchange="renderHistoryTable()">
+                <div class="section-header">
+                    <h3 data-i18n="bdHistoryTitle">Lịch sử bảo dưỡng & sửa chữa gần đây</h3>
+                    <div class="form-actions">
+                        <input type="date" id="histStartDate" onchange="renderHistoryTable()" title="Từ ngày" style="width:auto; margin:0; padding:6px 8px;">
+                        <input type="date" id="histEndDate" onchange="renderHistoryTable()" title="Đến ngày" style="width:auto; margin:0; padding:6px 8px;">
+                        <select id="histFilterCar" onchange="renderHistoryTable()" style="width:auto; margin:0; padding:7px 9px;">
                             <option value="" data-i18n="allCarsPh">Tất cả xe</option>
                         </select>
-                    </div>
-                    <div class="form-field">
-                        <label data-i18n="colItem">Hạng mục</label>
-                        <select id="histFilterItem" onchange="renderHistoryTable()">
-                            <option value="" data-i18n="filterAll">Tất cả</option>
+                        <select id="histFilterItem" onchange="renderHistoryTable()" style="width:auto; margin:0; padding:7px 9px; max-width:200px;">
+                            <option value="" data-i18n="filterAll">Tất cả hạng mục</option>
                         </select>
-                    </div>
-                    <div class="form-field">
-                        <label data-i18n="bdWorkTypeLabel">Loại công việc</label>
-                        <select id="histFilterWorkType" onchange="renderHistoryTable()">
-                            <option value="" data-i18n="filterAll">Tất cả</option>
+                        <select id="histFilterWorkType" onchange="renderHistoryTable()" style="width:auto; margin:0; padding:7px 9px;">
+                            <option value="" data-i18n="filterAll">Tất cả loại CV</option>
                             <option value="Thay thế định kỳ">Thay thế định kỳ</option>
                             <option value="Sửa chữa phát sinh">Sửa chữa phát sinh</option>
                             <option value="Kiểm tra / Bảo dưỡng">Kiểm tra / Bảo dưỡng</option>
                         </select>
-                    </div>
-                    <div class="form-field">
-                        <div class="form-actions">
-                            <button onclick="clearHistoryFilter()" data-i18n="btnClearFilter">Bỏ lọc</button>
-                        </div>
+                        <button onclick="clearHistoryFilter()" data-i18n="btnClearFilter">Bỏ lọc</button>
                     </div>
                 </div>
                 <p id="bdHistorySummary" class="status-hint"></p>
@@ -1007,6 +980,8 @@
                         <select id="gplxDriver" required>
                             <option value="" data-i18n="selectDriverName">Chọn tên lái xe</option>
                         </select>
+                        <label data-i18n="gplxClassUpgradeLabel">Hạng GPLX (đổi nếu lên hạng)</label>
+                        <input id="gplxClassInput" data-i18n-placeholder="gplxClassUpgradePh" placeholder="Để trống nếu không đổi (VD: C, D, E, FC...)">
                         <label data-i18n="gplxNewExpLabel">Hạn GPLX MỚI</label>
                         <input id="gplxNewExp" type="date" required>
                         <button type="submit" id="btnSubmitGplx" data-i18n="btnSaveGplx">Cập nhật hạn GPLX</button>
@@ -1092,7 +1067,7 @@
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbw7mLM0DUHxceE3CEVv6Q-VDPUTmfBiOwXipPDKz_PEyvDaYAjoCHs9j7YbZvJZlmzI4Q/exec",
+            API: "https://script.google.com/macros/s/AKfycbzFycxjkx-uRGOH_xRjeVU3y7bQZYiMhCbFup5WKZYS7o5u1EHsg0CE62P17BButHw1OA/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
             CARS_STORAGE_KEY: "fuel_cars_cache_v1",
@@ -1190,6 +1165,8 @@
                 btnSavePl: "Cập nhật hạn giấy tờ",
                 gplxFormTitle: "3. Gia hạn Giấy phép lái xe (GPLX)",
                 selectDriverName: "Chọn tên lái xe",
+                gplxClassUpgradeLabel: "Hạng GPLX (đổi nếu lên hạng)",
+                gplxClassUpgradePh: "Để trống nếu không đổi (VD: C, D, E, FC...)",
                 gplxNewExpLabel: "Hạn GPLX MỚI",
                 btnSaveGplx: "Cập nhật hạn GPLX",
                 plCarTableTitle: "Bảng 1: Theo dõi Đăng kiểm, Kiểm định Ben, Bảo hiểm & GPLX theo Xe",
@@ -1370,6 +1347,8 @@
                 btnSavePl: "更新證照期限",
                 gplxFormTitle: "3. 更新司機駕照 (GPLX) 期限",
                 selectDriverName: "選擇司機姓名",
+                gplxClassUpgradeLabel: "駕照等級（若升級可修改）",
+                gplxClassUpgradePh: "未變更可留空（例：C, D, E, FC...）",
                 gplxNewExpLabel: "新駕照到期日",
                 btnSaveGplx: "更新駕照期限",
                 plCarTableTitle: "表 1：車輛登檢、尾門檢驗、保險與駕照追蹤表",
@@ -2307,6 +2286,7 @@
                 if (data && data.status === "success") {
                     alert("✅ " + data.message);
                     document.getElementById("gplxDriver").value = "";
+                    document.getElementById("gplxClassInput").value = "";
                     document.getElementById("gplxNewExp").value = "";
                     loadFleetOverview(true);
                 } else {
@@ -3377,7 +3357,8 @@
                     const d = drvList[i];
                     const dEsc = d.driver.replace(/'/g, "\\'");
                     const flash = highlightDriver && d.driver.toLowerCase() === highlightDriver.toLowerCase() ? "row-flash" : "";
-                    dRows.push(`<tr class="${flash}" data-gplx-driver="${d.driver}" style="cursor:pointer" onclick="document.getElementById('gplxDriver').value='${dEsc}'">
+                    const cEsc = String(d.gplxClass || "").replace(/'/g, "\\'");
+                    dRows.push(`<tr class="${flash}" data-gplx-driver="${d.driver}" style="cursor:pointer" onclick="document.getElementById('gplxDriver').value='${dEsc}'; document.getElementById('gplxClassInput').value='${cEsc}';">
                         <td>${i + 1}</td>
                         <td>${d.role}</td>
                         <td style="text-align:left;">${d.driver}</td>
@@ -3491,6 +3472,8 @@
             document.getElementById("plFilterDocType").value = "";
             document.getElementById("plFilterStatus").value = "";
             document.getElementById("gplxDriver").value = driverNameStr;
+            const foundDrv = (fleetData && fleetData.legalDrivers || []).find(d => String(d.driver || "").trim().toLowerCase() === driverNameStr.toLowerCase());
+            document.getElementById("gplxClassInput").value = foundDrv ? (foundDrv.gplxClass || "") : "";
             renderPhapLyTables("", driverNameStr);
             // Lọc trực tiếp Bảng 2 (GPLX) chỉ hiện đúng lái xe vừa bấm
             const drvSearch = document.querySelector('.table-quick-search[data-for="tblPlDriver"]');
@@ -3564,11 +3547,19 @@
             jsonp(CONFIG.API + "?action=updatePhapLy&data=" + encodeURIComponent(JSON.stringify(payload)), "updatePhapLy");
         });
 
+        document.getElementById("gplxDriver").addEventListener("change", function () {
+            if (!fleetData) return;
+            const drv = this.value.trim().toLowerCase();
+            const found = (fleetData.legalDrivers || []).find(d => String(d.driver || "").trim().toLowerCase() === drv);
+            document.getElementById("gplxClassInput").value = found ? (found.gplxClass || "") : "";
+        });
+
         document.getElementById("gplxForm").addEventListener("submit", function (e) {
             e.preventDefault();
             if (isSubmittingGplx) return;
             const payload = {
                 driver: document.getElementById("gplxDriver").value.trim(),
+                gplxClass: document.getElementById("gplxClassInput").value.trim(),
                 newExp: document.getElementById("gplxNewExp").value
             };
             isSubmittingGplx = true;
