@@ -469,6 +469,7 @@
             <button class="tablinks" data-tab="TongQuanXe" onclick="openTab(event, 'TongQuanXe')" data-i18n="tabTongQuanXe">TỔNG QUAN XE</button>
             <button class="tablinks" data-tab="BaoDuong" onclick="openTab(event, 'BaoDuong')" data-i18n="tabBaoDuong">BẢO DƯỠNG</button>
             <button class="tablinks" data-tab="PhapLy" onclick="openTab(event, 'PhapLy')" data-i18n="tabPhapLy">PHÁP LÝ & GPLX</button>
+            <button class="tablinks" data-tab="CaiDat" onclick="openTab(event, 'CaiDat')" data-i18n="tabCaiDat">CÀI ĐẶT NGƯỠNG</button>
         </div>
 
         <!-- TAB ĐĂNG KÝ -->
@@ -1063,11 +1064,84 @@
                 </div>
             </div>
         </div>
+
+        <!-- TAB CÀI ĐẶT NGƯỠNG CẢNH BÁO -->
+        <div id="CaiDat" class="tabcontent">
+            <div class="card">
+                <div class="section-header">
+                    <h3 data-i18n="cfgGeneralTitle">1. Cài đặt Ngưỡng cảnh báo Pháp lý, Niên hạn & Lãnh dầu</h3>
+                    <button id="btnRefreshCfg" class="btn-refresh" onclick="loadFleetOverview(true)" data-i18n="btnRefresh">Làm mới</button>
+                </div>
+                <form id="cfgGeneralForm">
+                    <div class="form-grid-3">
+                        <div class="form-field">
+                            <label data-i18n="cfgWarnReg">Báo trước Đăng kiểm (Ngày)</label>
+                            <input id="cfgWarnReg" type="number" min="0" value="30" required>
+                        </div>
+                        <div class="form-field">
+                            <label data-i18n="cfgWarnBen">Báo trước Kiểm định Ben (Ngày)</label>
+                            <input id="cfgWarnBen" type="number" min="0" value="30" required>
+                        </div>
+                        <div class="form-field">
+                            <label data-i18n="cfgWarnIns">Báo trước Bảo hiểm (Ngày)</label>
+                            <input id="cfgWarnIns" type="number" min="0" value="30" required>
+                        </div>
+                        <div class="form-field">
+                            <label data-i18n="cfgWarnGplx">Báo trước GPLX (Ngày)</label>
+                            <input id="cfgWarnGplx" type="number" min="0" value="30" required>
+                        </div>
+                        <div class="form-field">
+                            <label data-i18n="cfgWarnNienHan">Báo trước Hết niên hạn (Ngày)</label>
+                            <input id="cfgWarnNienHan" type="number" min="0" value="365" required>
+                        </div>
+                        <div class="form-field">
+                            <label data-i18n="cfgMaxFuel">Số lần lãnh dầu tối đa / xe / ngày</label>
+                            <input id="cfgMaxFuel" type="number" min="1" value="3" required>
+                        </div>
+                    </div>
+                    <div class="form-actions" style="margin-top:8px;">
+                        <input id="cfgGeneralPass" type="password" data-i18n-placeholder="cfgPassPh" placeholder="Mật khẩu xác nhận" autocomplete="off" style="width:200px; margin:0; padding:8px 10px;" required>
+                        <button type="submit" id="btnSaveGeneralCfg" data-i18n="btnSaveGeneralCfg">Lưu ngưỡng chung</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="section-header">
+                    <h3 data-i18n="cfgMaintTitle">2. Bảng Cấu hình Chu kỳ & Ngưỡng báo trước Bảo dưỡng (Hạng mục chuẩn)</h3>
+                </div>
+                <p class="status-hint" data-i18n="cfgMaintHint">Chỉnh trực tiếp Chu kỳ (Km) và Ngưỡng báo trước (Km) trong bảng rồi bấm Lưu. Hệ thống sẽ cập nhật trên DS_XE và đồng bộ sang toàn bộ xe.</p>
+                <div class="table-wrap" style="margin-top:8px;">
+                    <table id="tblCfgMaint">
+                        <thead>
+                            <tr>
+                                <th data-i18n="colStt">STT</th>
+                                <th data-i18n="colGroup">Nhóm hệ thống</th>
+                                <th data-i18n="colItem">Hạng mục chuẩn</th>
+                                <th data-i18n="colCycle">Chu kỳ (Km)</th>
+                                <th data-i18n="colWarnKm">Báo trước (Km)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cfgMaintBody">
+                            <tr><td colspan="5" style="color:#888; padding:20px;" data-i18n="waitingLoad">Đang chờ tải dữ liệu...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-actions" style="margin-top:12px;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; margin:0 12px 0 0; font-weight:400; cursor:pointer;">
+                        <input type="checkbox" id="cfgSyncAllCars" checked style="width:auto; margin:0;">
+                        <span data-i18n="cfgSyncAllLabel">Đồng bộ áp dụng cho toàn bộ xe (THEO_DOI_BAO_DUONG)</span>
+                    </label>
+                    <input id="cfgMaintPass" type="password" data-i18n-placeholder="cfgPassPh" placeholder="Mật khẩu xác nhận" autocomplete="off" style="width:200px; margin:0; padding:8px 10px;">
+                    <button type="button" id="btnSaveMaintCfg" onclick="saveMaintThresholds()" data-i18n="btnSaveMaintCfg">Lưu ngưỡng bảo dưỡng</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
         const CONFIG = {
-            API: "https://script.google.com/macros/s/AKfycbzFycxjkx-uRGOH_xRjeVU3y7bQZYiMhCbFup5WKZYS7o5u1EHsg0CE62P17BButHw1OA/exec",
+            API: "https://script.google.com/macros/s/AKfycbwPVFzvTqwfpkMbgoQCDbzYIGXpIORVJspCM4EBtDpuUsdAX2Lo6h76ZA2ZmlROmnoruw/exec",
             JSONP_TIMEOUT_MS: 25000,
             TABLE_LIMIT: 300,
             CARS_STORAGE_KEY: "fuel_cars_cache_v1",
@@ -1089,6 +1163,21 @@
                 tabTongQuanXe: "TỔNG QUAN XE",
                 tabBaoDuong: "BẢO DƯỠNG",
                 tabPhapLy: "PHÁP LÝ & GPLX",
+                tabCaiDat: "CÀI ĐẶT NGƯỠNG",
+                cfgGeneralTitle: "1. Cài đặt Ngưỡng cảnh báo Pháp lý, Niên hạn & Lãnh dầu",
+                cfgWarnReg: "Báo trước Đăng kiểm (Ngày)",
+                cfgWarnBen: "Báo trước Kiểm định Ben (Ngày)",
+                cfgWarnIns: "Báo trước Bảo hiểm (Ngày)",
+                cfgWarnGplx: "Báo trước GPLX (Ngày)",
+                cfgWarnNienHan: "Báo trước Hết niên hạn (Ngày)",
+                cfgMaxFuel: "Số lần lãnh dầu tối đa / xe / ngày",
+                cfgPassPh: "Mật khẩu xác nhận",
+                btnSaveGeneralCfg: "Lưu ngưỡng chung",
+                cfgMaintTitle: "2. Bảng Cấu hình Chu kỳ & Ngưỡng báo trước Bảo dưỡng (Hạng mục chuẩn)",
+                cfgMaintHint: "Chỉnh trực tiếp Chu kỳ (Km) và Ngưỡng báo trước (Km) trong bảng rồi bấm Lưu. Hệ thống sẽ cập nhật trên DS_XE và đồng bộ sang toàn bộ xe.",
+                colWarnKm: "Báo trước (Km)",
+                cfgSyncAllLabel: "Đồng bộ áp dụng cho toàn bộ xe (THEO_DOI_BAO_DUONG)",
+                btnSaveMaintCfg: "Lưu ngưỡng bảo dưỡng",
                 fleetOverviewTitle: "Tổng quan điều hành đội xe (Bấm vào ô/thẻ để nhảy thẳng tới chi tiết)",
                 fleetInitHint: "Bấm \"Làm mới\" để tải bảng tổng quan bảo dưỡng & pháp lý.",
                 filterAll: "Tất cả",
@@ -1271,6 +1360,21 @@
                 tabTongQuanXe: "車隊總覽",
                 tabBaoDuong: "保養維修",
                 tabPhapLy: "證照與駕照",
+                tabCaiDat: "預警設定",
+                cfgGeneralTitle: "1. 設定證照、使用年限與領油預警門檻",
+                cfgWarnReg: "登檢提前預警（天）",
+                cfgWarnBen: "尾門檢驗提前預警（天）",
+                cfgWarnIns: "保險提前預警（天）",
+                cfgWarnGplx: "駕照提前預警（天）",
+                cfgWarnNienHan: "使用年限提前預警（天）",
+                cfgMaxFuel: "每日每車最多領油次數",
+                cfgPassPh: "輸入確認密碼",
+                btnSaveGeneralCfg: "儲存一般門檻",
+                cfgMaintTitle: "2. 保養週期與提前預警里程設定表（標準項目）",
+                cfgMaintHint: "直接於表格內調整週期 (Km) 與提前預警 (Km) 後點擊儲存，系統將更新 DS_XE 並同步至所有車輛。",
+                colWarnKm: "提前預警 (Km)",
+                cfgSyncAllLabel: "同步套用至全部車輛 (THEO_DOI_BAO_DUONG)",
+                btnSaveMaintCfg: "儲存保養門檻",
                 fleetOverviewTitle: "車隊營運總覽（點擊欄位或卡片可直接跳轉至明細）",
                 fleetInitHint: "點擊「重新整理」載入保養與證照總覽。",
                 filterAll: "全部",
@@ -1556,6 +1660,8 @@
         let isSubmittingBd = false;
         let isSubmittingPl = false;
         let isSubmittingGplx = false;
+        let isSubmittingCfgGen = false;
+        let isSubmittingCfgMaint = false;
 
         let chartDay = null, chartCar = null, chartMonth = null;
         let currentTab = "DangKy";
@@ -1819,6 +1925,12 @@
             } else if (cb === "updateGPLX") {
                 isSubmittingGplx = false;
                 setBtnLoading(document.getElementById("btnSubmitGplx"), false, "Đang lưu...", t("btnSaveGplx"));
+            } else if (cb === "saveGeneralThresholds") {
+                isSubmittingCfgGen = false;
+                setBtnLoading(document.getElementById("btnSaveGeneralCfg"), false, "Đang lưu...", t("btnSaveGeneralCfg"));
+            } else if (cb === "saveMaintenanceThresholds") {
+                isSubmittingCfgMaint = false;
+                setBtnLoading(document.getElementById("btnSaveMaintCfg"), false, "Đang lưu...", t("btnSaveMaintCfg"));
             }
 
             if (typeof onError === "function") {
@@ -2231,6 +2343,7 @@
                 setBtnLoading(document.getElementById("btnRefreshFleet"), false, "Đang tải...", t("btnRefresh"));
                 setBtnLoading(document.getElementById("btnRefreshBd"), false, "Đang tải...", t("btnRefresh"));
                 setBtnLoading(document.getElementById("btnRefreshPl"), false, "Đang tải...", t("btnRefresh"));
+                setBtnLoading(document.getElementById("btnRefreshCfg"), false, "Đang tải...", t("btnRefresh"));
                 if (!data || !data.kpi) {
                     document.getElementById("fleetStatus").textContent = "Lỗi dữ liệu đội xe: " + (data?.message || "Hãy kiểm tra đã copy 4 sheet và deploy ma.gs mới chưa.");
                     return;
@@ -2241,6 +2354,7 @@
                 renderFleetOverview();
                 renderBaoDuongTables();
                 renderPhapLyTables();
+                renderThresholdsSettings();
                 document.getElementById("fleetStatus").textContent = `Cập nhật lúc ${data.updatedAt || ""} — ${data.trucks.length} xe tải, ${data.legalDrivers.length} lái xe.`;
                 return;
             }
@@ -2288,6 +2402,32 @@
                     document.getElementById("gplxDriver").value = "";
                     document.getElementById("gplxClassInput").value = "";
                     document.getElementById("gplxNewExp").value = "";
+                    loadFleetOverview(true);
+                } else {
+                    alert("❌ Lỗi: " + (data?.message || "Không xác định"));
+                }
+                return;
+            }
+
+            if (cb === "saveGeneralThresholds") {
+                isSubmittingCfgGen = false;
+                setBtnLoading(document.getElementById("btnSaveGeneralCfg"), false, "Đang lưu...", t("btnSaveGeneralCfg"));
+                if (data && data.status === "success") {
+                    alert("✅ " + data.message);
+                    document.getElementById("cfgGeneralPass").value = "";
+                    loadFleetOverview(true);
+                } else {
+                    alert("❌ Lỗi: " + (data?.message || "Không xác định"));
+                }
+                return;
+            }
+
+            if (cb === "saveMaintenanceThresholds") {
+                isSubmittingCfgMaint = false;
+                setBtnLoading(document.getElementById("btnSaveMaintCfg"), false, "Đang lưu...", t("btnSaveMaintCfg"));
+                if (data && data.status === "success") {
+                    alert("✅ " + data.message);
+                    document.getElementById("cfgMaintPass").value = "";
                     loadFleetOverview(true);
                 } else {
                     alert("❌ Lỗi: " + (data?.message || "Không xác định"));
@@ -2862,7 +3002,7 @@
             // Tab ĐĂNG KÝ (bảng chi tiết) và Tab TỔNG HỢP (2 khối) chỉ tải khi bấm Làm mới
             if (tabName === "DuyetXe" && !duyetXeLoaded) {
                 loadDuyetXe();
-            } else if ((tabName === "TongQuanXe" || tabName === "BaoDuong" || tabName === "PhapLy") && !fleetLoaded) {
+            } else if ((tabName === "TongQuanXe" || tabName === "BaoDuong" || tabName === "PhapLy" || tabName === "CaiDat") && !fleetLoaded) {
                 loadFleetOverview(false);
             }
         }
@@ -2878,6 +3018,7 @@
             setBtnLoading(document.getElementById("btnRefreshFleet"), true, "Đang tải...", t("btnRefresh"));
             setBtnLoading(document.getElementById("btnRefreshBd"), true, "Đang tải...", t("btnRefresh"));
             setBtnLoading(document.getElementById("btnRefreshPl"), true, "Đang tải...", t("btnRefresh"));
+            setBtnLoading(document.getElementById("btnRefreshCfg"), true, "Đang tải...", t("btnRefresh"));
             document.getElementById("fleetStatus").textContent = "Đang tải dữ liệu đội xe...";
             jsonp(CONFIG.API + "?action=getFleetOverview", "fleetOverview");
         }
@@ -3629,6 +3770,92 @@
             setBtnLoading(btnSubmitFuel, true, "Đang gửi...", "Đăng ký");
             jsonp(CONFIG.API + "?action=add&data=" + encodeURIComponent(JSON.stringify(data)), "add");
         });
+
+        // ===== CÀI ĐẶT NGƯỠNG CẢNH BÁO =====
+        function renderThresholdsSettings() {
+            if (!fleetData) return;
+            const th = fleetData.thresholds || {};
+            document.getElementById("cfgWarnReg").value = th.warnRegDays != null ? th.warnRegDays : 30;
+            document.getElementById("cfgWarnBen").value = th.warnBenDays != null ? th.warnBenDays : 30;
+            document.getElementById("cfgWarnIns").value = th.warnInsDays != null ? th.warnInsDays : 30;
+            document.getElementById("cfgWarnGplx").value = th.warnGplxDays != null ? th.warnGplxDays : 30;
+            document.getElementById("cfgWarnNienHan").value = th.warnNienHanDays != null ? th.warnNienHanDays : 365;
+            document.getElementById("cfgMaxFuel").value = th.maxFuelPerDay != null ? th.maxFuelPerDay : 3;
+
+            const items = fleetData.standardItems || [];
+            const tbody = document.getElementById("cfgMaintBody");
+            if (items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="color:#888; padding:20px;">Chưa có danh mục hạng mục chuẩn trên DS_XE.</td></tr>`;
+                return;
+            }
+            const rows = [];
+            for (let i = 0; i < items.length; i++) {
+                const it = items[i];
+                const itAttr = String(it.item || "").replace(/"/g, "&quot;");
+                rows.push(`<tr data-cfg-item="${itAttr}">
+                    <td>${i + 1}</td>
+                    <td style="text-align:left;">${it.group}</td>
+                    <td style="text-align:left;">${it.item}</td>
+                    <td><input type="number" min="0" class="cfg-cycle-inp" value="${it.cycleKm || 0}" style="width:110px; margin:0; padding:5px 8px; text-align:right;"></td>
+                    <td><input type="number" min="0" class="cfg-warn-inp" value="${it.warnKm || 0}" style="width:110px; margin:0; padding:5px 8px; text-align:right;"></td>
+                </tr>`);
+            }
+            tbody.innerHTML = rows.join("");
+        }
+
+        document.getElementById("cfgGeneralForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            if (isSubmittingCfgGen) return;
+            const passVal = document.getElementById("cfgGeneralPass").value.trim();
+            if (passVal !== "1936") {
+                alert("❌ Mật khẩu xác nhận không đúng!");
+                document.getElementById("cfgGeneralPass").value = "";
+                document.getElementById("cfgGeneralPass").focus();
+                return;
+            }
+            const payload = {
+                warnRegDays: Number(document.getElementById("cfgWarnReg").value),
+                warnBenDays: Number(document.getElementById("cfgWarnBen").value),
+                warnInsDays: Number(document.getElementById("cfgWarnIns").value),
+                warnGplxDays: Number(document.getElementById("cfgWarnGplx").value),
+                warnNienHanDays: Number(document.getElementById("cfgWarnNienHan").value),
+                maxFuelPerDay: Number(document.getElementById("cfgMaxFuel").value),
+                pass: passVal
+            };
+            isSubmittingCfgGen = true;
+            setBtnLoading(document.getElementById("btnSaveGeneralCfg"), true, "Đang lưu...", t("btnSaveGeneralCfg"));
+            jsonp(CONFIG.API + "?action=saveGeneralThresholds&data=" + encodeURIComponent(JSON.stringify(payload)), "saveGeneralThresholds");
+        });
+
+        function saveMaintThresholds() {
+            if (isSubmittingCfgMaint) return;
+            const passVal = document.getElementById("cfgMaintPass").value.trim();
+            if (passVal !== "1936") {
+                alert("❌ Mật khẩu xác nhận không đúng!");
+                document.getElementById("cfgMaintPass").value = "";
+                document.getElementById("cfgMaintPass").focus();
+                return;
+            }
+            const trs = document.querySelectorAll("#cfgMaintBody tr[data-cfg-item]");
+            const items = [];
+            for (let i = 0; i < trs.length; i++) {
+                const tr = trs[i];
+                items.push({
+                    item: tr.getAttribute("data-cfg-item"),
+                    cycleKm: Number(tr.querySelector(".cfg-cycle-inp").value) || 0,
+                    warnKm: Number(tr.querySelector(".cfg-warn-inp").value) || 0
+                });
+            }
+            if (items.length === 0) {
+                alert("Chưa có dữ liệu hạng mục để lưu.");
+                return;
+            }
+            const syncAllCars = document.getElementById("cfgSyncAllCars").checked;
+            const payload = { items: items, syncAllCars: syncAllCars, pass: passVal };
+            isSubmittingCfgMaint = true;
+            setBtnLoading(document.getElementById("btnSaveMaintCfg"), true, "Đang lưu...", t("btnSaveMaintCfg"));
+            jsonp(CONFIG.API + "?action=saveMaintenanceThresholds&data=" + encodeURIComponent(JSON.stringify(payload)), "saveMaintenanceThresholds");
+        }
 
         // ===== LỌC NHANH & CHỈNH CỘT LƯU LOCALSTORAGE CHO TẤT CẢ CÁC BẢNG =====
         const MANAGED_TABLES = ["tblRecords", "tblUnapproved", "tblOverview", "tblBdTrack", "tblBdHistory", "tblPlCar", "tblPlDriver"];
